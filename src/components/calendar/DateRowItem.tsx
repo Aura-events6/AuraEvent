@@ -93,12 +93,8 @@ export const DateRowItem: React.FC<DateRowItemProps> = ({
             style={[
               styles.normalDateBadge,
               {
-                backgroundColor: isDark
-                  ? 'rgba(35, 33, 30, 0.82)'
-                  : '#FFFFFF',
-                borderColor: isDark
-                  ? 'rgba(255, 255, 255, 0.08)'
-                  : 'rgba(198, 151, 73, 0.22)',
+                backgroundColor: t.controlSurface,
+                borderColor: t.controlBorder,
               },
             ]}
           >

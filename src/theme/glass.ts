@@ -47,7 +47,7 @@ export const glassStyles = {
     const t = getThemeColors(isDark);
     return {
       backgroundColor: t.modalSurface,
-      borderColor: t.controlBorder,
+      borderColor: t.modalBorder,
       borderWidth: 1,
       borderRadius: radius.sheet,
       ...getModalShadow(isDark),

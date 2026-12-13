@@ -12,7 +12,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { FileText, Check, IndianRupee, BookMarked } from 'lucide-react-native';
 import { DashboardTimelineRowItem } from '../../types/dashboard';
 import { colors } from '../../theme/colors';
-import { glassStyles } from '../../theme/glass';
+import { OPTICAL_THEME } from '../../theme/opticalSurfaceTokens';
+import { OpticalCard } from '../common/OpticalCard';
 
 interface SwipeableTimelineCardProps {
   item: DashboardTimelineRowItem;
@@ -224,54 +225,63 @@ export const SwipeableTimelineCard: React.FC<SwipeableTimelineCardProps> = ({
           </Animated.View>
         </View>
 
-        {/* Foreground Glass Card */}
+        {/* Foreground Zero-Blur Optical Card */}
         <Animated.View
           {...panResponder.panHandlers}
-          style={[
-            styles.timelineCard,
-            glassStyles.getCardStyle(isDark),
-            { transform: [{ translateX: panX }] },
-          ]}
+          style={{ transform: [{ translateX: panX }] }}
         >
-          <View style={styles.timelineCardContent}>
-            <Text style={[styles.timelineCardTitle, { color: t.text }]} numberOfLines={1}>
-              {item.title}
-            </Text>
-            <Text style={[styles.timelineCardSubtitle, { color: t.textSecondary }]} numberOfLines={1}>
-              {item.subtitle}
-            </Text>
-          </View>
-
-          {item.billNumber ? (
-            <Pressable
-              onPress={() => onAction(item)}
-              style={({ pressed }) => [
-                styles.billButton,
-                {
-                  backgroundColor: t.goldPillBg,
-                  transform: [{ scale: pressed ? 0.95 : 1 }],
-                },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={`Open or share bill for ${item.title}`}
-            >
-              <FileText size={14} color={t.goldText} strokeWidth={2.2} />
-              <Text style={[styles.billButtonText, { color: t.goldText }]}>Bill</Text>
-            </Pressable>
-          ) : item.dueAmountText ? (
-            <Pressable
-              onPress={() => onAction(item)}
-              style={[styles.duePillBadge, { backgroundColor: t.amberPillBg }]}
-            >
-              <Text style={[styles.duePillText, { color: t.amberText }]}>
-                {item.dueAmountText}
+          <OpticalCard
+            isDark={isDark}
+            radius={OPTICAL_THEME.layout.timelineCardRadius}
+            padding={0}
+            style={styles.timelineCard}
+          >
+            <View style={styles.timelineCardContent}>
+              <Text style={[styles.timelineCardTitle, { color: t.text }]} numberOfLines={1}>
+                {item.title}
               </Text>
-            </Pressable>
-          ) : item.amount ? (
-            <Text style={[styles.timelineAmountBadge, { color: t.emeraldText }]}>
-              {item.amount}
-            </Text>
-          ) : null}
+              <Text style={[styles.timelineCardSubtitle, { color: t.textSecondary }]} numberOfLines={1}>
+                {item.subtitle}
+              </Text>
+            </View>
+
+            {item.billNumber ? (
+              <Pressable
+                onPress={() => onAction(item)}
+                style={({ pressed }) => [
+                  styles.billButton,
+                  {
+                    backgroundColor: t.goldPillBg,
+                    transform: [{ scale: pressed ? OPTICAL_THEME.layout.pressScale : 1 }],
+                  },
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={`Open or share bill for ${item.title}`}
+              >
+                <FileText size={14} color={t.goldText} strokeWidth={2.2} />
+                <Text style={[styles.billButtonText, { color: t.goldText }]}>Bill</Text>
+              </Pressable>
+            ) : item.dueAmountText ? (
+              <Pressable
+                onPress={() => onAction(item)}
+                style={({ pressed }) => [
+                  styles.duePillBadge,
+                  {
+                    backgroundColor: t.amberPillBg,
+                    transform: [{ scale: pressed ? OPTICAL_THEME.layout.pressScale : 1 }],
+                  },
+                ]}
+              >
+                <Text style={[styles.duePillText, { color: t.amberText }]}>
+                  {item.dueAmountText}
+                </Text>
+              </Pressable>
+            ) : item.amount ? (
+              <Text style={[styles.timelineAmountBadge, { color: t.emeraldText }]}>
+                {item.amount}
+              </Text>
+            ) : null}
+          </OpticalCard>
         </Animated.View>
       </View>
     </View>
@@ -386,11 +396,11 @@ const styles = StyleSheet.create({
   timelineCard: {
     borderRadius: 22,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: 12,
   },
   timelineCardContent: {
     flex: 1,
@@ -404,15 +414,15 @@ const styles = StyleSheet.create({
   timelineCardSubtitle: {
     fontSize: 12,
     fontWeight: '500',
-    marginTop: 2,
+    marginTop: 4,
   },
   billButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
     height: 44,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     borderRadius: 12,
     flexShrink: 0,
   },
@@ -421,6 +431,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   duePillBadge: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,

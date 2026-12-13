@@ -42,6 +42,7 @@ import { spacing, layout } from '../theme/spacing';
 import { radius } from '../theme/radius';
 import { typography } from '../theme/typography';
 import { getGoldGlowShadow } from '../theme/shadows';
+import { OPTICAL_THEME } from '../theme/opticalSurfaceTokens';
 import {
   fetchDashboardYearKPIs,
   fetchDashboardPendingDues,
@@ -51,6 +52,7 @@ import { recordPayment } from '../services/khatabookService';
 import { generateAndShareInvoicePdf } from '../services/pdfService';
 import {
   ScreenBackground,
+  OpticalCard,
   KPICard,
   AppCard,
   SectionHeader,
@@ -345,15 +347,10 @@ export const DashboardScreen: React.FC = () => {
   // Max-4 overdue/pending cards constraint
   const displayedDues = dues.slice(0, 4);
 
-  // Micro-interaction 6.2: Header Compression interpolations
+  // Micro-interaction 6.2: Header Compression interpolations (4px grid)
   const headerPadding = scrollY.interpolate({
     inputRange: [0, 50],
-    outputRange: [12, 6],
-    extrapolate: 'clamp',
-  });
-  const headerBorderRadius = scrollY.interpolate({
-    inputRange: [0, 50],
-    outputRange: [22, 16],
+    outputRange: [12, 8],
     extrapolate: 'clamp',
   });
   const emblemScale = scrollY.interpolate({
@@ -377,68 +374,71 @@ export const DashboardScreen: React.FC = () => {
           },
         ]}
       >
-        <Animated.View
-          style={[
-            styles.headerContainer,
-            glassStyles.getCardStyle(isDark),
-            {
-              paddingVertical: headerPadding,
-              borderRadius: headerBorderRadius,
-            },
-          ]}
+        <OpticalCard
+          isDark={isDark}
+          radius={OPTICAL_THEME.layout.cardRadius}
+          padding={0}
+          style={styles.headerOuterCard}
         >
-          <View style={styles.brandRow}>
-            <Animated.View
-              style={{
-                transform: [
-                  { scale: emblemScale },
-                  { scale: emblemBlurAnim },
-                ],
-              }}
-            >
-              <LinearGradient
-                colors={isDark ? colors.goldGradientDark : colors.goldGradient}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.headerEmblem}
-              >
-                <Crown size={20} color="#FFFFFF" strokeWidth={2.3} />
-              </LinearGradient>
-            </Animated.View>
-            <View style={styles.brandTextCol}>
-              <Text
-                numberOfLines={1}
-                ellipsizeMode="tail"
-                style={[styles.headerTitle, { color: t.text }]}
-              >
-                {hall?.name || user?.hallName || 'Royal Palace'}
-              </Text>
-              <Text numberOfLines={1} style={[styles.headerSubtitle, { color: t.textMuted }]}>
-                {new Date().toLocaleString('en-US', { month: 'short' })} {new Date().getFullYear()} • Operations
-              </Text>
-            </View>
-          </View>
-
-          {/* SEARCH BAR AT THE HEADER (.control-surface) */}
-          <Pressable
-            onPress={() => navigation.navigate('Search')}
-            style={({ pressed }) => [
-              styles.headerSearchBar,
-              {
-                backgroundColor: t.controlSurface,
-                borderColor: t.controlBorder,
-                transform: [{ scale: pressed ? 0.96 : 1 }],
-              },
+          <Animated.View
+            style={[
+              styles.headerContainer,
+              { paddingVertical: headerPadding },
             ]}
-            accessibilityRole="button"
-            accessibilityLabel="Search bookings, directory and clients"
           >
-            <Search size={15} color={t.goldText} strokeWidth={2.4} />
-            <Text style={[styles.headerSearchText, { color: t.text }]}>
-              Search
-            </Text>
-          </Pressable>
-        </Animated.View>
+            <View style={styles.brandRow}>
+              <Animated.View
+                style={{
+                  transform: [
+                    { scale: emblemScale },
+                    { scale: emblemBlurAnim },
+                  ],
+                }}
+              >
+                <LinearGradient
+                  colors={isDark ? colors.goldGradientDark : colors.goldGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.headerEmblem}
+                >
+                  <Crown size={20} color="#FFFFFF" strokeWidth={2.3} />
+                </LinearGradient>
+              </Animated.View>
+              <View style={styles.brandTextCol}>
+                <Text
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                  style={[styles.headerTitle, { color: t.text }]}
+                >
+                  {hall?.name || user?.hallName || 'Royal Palace'}
+                </Text>
+                <Text numberOfLines={1} style={[styles.headerSubtitle, { color: t.textMuted }]}>
+                  {new Date().toLocaleString('en-US', { month: 'short' })} {new Date().getFullYear()} • Operations
+                </Text>
+              </View>
+            </View>
+
+            {/* SEARCH BAR AT THE HEADER (.control-surface) */}
+            <Pressable
+              onPress={() => navigation.navigate('Search')}
+              style={({ pressed }) => [
+                styles.headerSearchBar,
+                {
+                  backgroundColor: t.controlSurface,
+                  borderColor: t.controlBorder,
+                  transform: [{ scale: pressed ? OPTICAL_THEME.layout.pressScale : 1 }],
+                },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Search bookings, directory and clients"
+            >
+              <Search size={15} color={t.goldText} strokeWidth={2.4} />
+              <Text style={[styles.headerSearchText, { color: t.text }]}>
+                Search
+              </Text>
+            </Pressable>
+          </Animated.View>
+        </OpticalCard>
       </View>
 
       <Animated.ScrollView
@@ -513,6 +513,7 @@ export const DashboardScreen: React.FC = () => {
             numericValue={kpis?.completedCount}
             value={kpis ? kpis.formatted.completedCount : '...'}
             subtitle={kpis ? kpis.formatted.upcomingCount : '...'}
+            subtitleVariant="neutral"
             icon={CalendarCheck}
             variant="gold"
             loading={loading || refreshing}
@@ -627,7 +628,7 @@ export const DashboardScreen: React.FC = () => {
                           styles.whatsappBtn,
                           {
                             backgroundColor: t.emeraldPillBg,
-                            transform: [{ scale: pressed ? 0.94 : 1 }],
+                            transform: [{ scale: pressed ? OPTICAL_THEME.layout.pressScale : 1 }],
                           },
                         ]}
                         accessibilityRole="button"
@@ -654,7 +655,6 @@ export const DashboardScreen: React.FC = () => {
                     styles.viewAllTailIconCircle,
                     {
                       backgroundColor: t.goldPillBg,
-                      borderColor: t.controlBorder,
                     },
                   ]}
                 >
@@ -805,10 +805,10 @@ export const DashboardScreen: React.FC = () => {
           ]}
           pointerEvents="none"
         >
-          <View style={[styles.toastCard, glassStyles.getCardStyle(isDark)]}>
-            <CheckCircle2 size={16} color={colors.status.success.light} />
+          <OpticalCard isDark={isDark} radius={20} padding={0} style={styles.toastCard}>
+            <CheckCircle2 size={16} color={t.emeraldText} />
             <Text style={[styles.toastText, { color: t.text }]}>{toastMessage}</Text>
-          </View>
+          </OpticalCard>
         </Animated.View>
       ) : null}
 
@@ -957,25 +957,27 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: 6,
   },
+  headerOuterCard: {
+    borderRadius: OPTICAL_THEME.layout.cardRadius,
+  },
   headerContainer: {
     paddingHorizontal: 16,
     paddingVertical: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderRadius: 22,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     flex: 1,
     minWidth: 0,
     marginRight: 12,
   },
   headerEmblem: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
@@ -1041,11 +1043,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    rowGap: spacing.base,
-    marginBottom: spacing.xxl,
+    rowGap: OPTICAL_THEME.layout.kpiRowGap,
+    marginBottom: OPTICAL_THEME.layout.sectionGap,
   },
   kpiCardCell: {
-    width: '48.2%',
+    width: OPTICAL_THEME.layout.kpiCellWidth,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -1213,13 +1215,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   viewAllTailIconCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    borderWidth: 1,
+    width: 44,
+    height: 44,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   viewAllTailOverline: {
     fontSize: 9,

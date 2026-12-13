@@ -90,8 +90,8 @@ export const BookingSummaryCard: React.FC<BookingSummaryCardProps> = ({
           style={[
             styles.insetGroup,
             {
-              backgroundColor: isDark ? 'rgba(22, 20, 18, 0.85)' : 'rgba(255, 255, 255, 0.85)',
-              borderColor: isDark ? 'rgba(214, 174, 107, 0.15)' : 'rgba(198, 151, 73, 0.15)',
+              backgroundColor: t.subcard,
+              borderColor: t.subcardBorder,
             },
           ]}
         >

@@ -287,8 +287,8 @@ export const ExpenseSheetModal: React.FC<ExpenseSheetModalProps> = ({
           style={[
             styles.sheetContainer,
             {
-              backgroundColor: isDark ? colors.dark.backgroundSecondary : colors.light.backgroundSecondary,
-              borderColor: isDark ? 'rgba(214, 174, 107, 0.2)' : 'rgba(198, 151, 73, 0.2)',
+              backgroundColor: t.modalSurface,
+              borderColor: t.modalBorder,
               transform: [
                 {
                   translateY: slideAnim.interpolate({
@@ -396,7 +396,7 @@ export const ExpenseSheetModal: React.FC<ExpenseSheetModalProps> = ({
                   styles.segmentedBtn,
                   paymentMode === 'upi' && [
                     styles.segmentedBtnActive,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : '#FFFFFF' },
+                    { backgroundColor: t.controlSurface },
                   ],
                 ]}
               >
@@ -412,7 +412,7 @@ export const ExpenseSheetModal: React.FC<ExpenseSheetModalProps> = ({
                   styles.segmentedBtn,
                   paymentMode === 'cash' && [
                     styles.segmentedBtnActive,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : '#FFFFFF' },
+                    { backgroundColor: t.controlSurface },
                   ],
                 ]}
               >
@@ -428,7 +428,7 @@ export const ExpenseSheetModal: React.FC<ExpenseSheetModalProps> = ({
                   styles.segmentedBtn,
                   paymentMode === 'card' && [
                     styles.segmentedBtnActive,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : '#FFFFFF' },
+                    { backgroundColor: t.controlSurface },
                   ],
                 ]}
               >
@@ -444,7 +444,7 @@ export const ExpenseSheetModal: React.FC<ExpenseSheetModalProps> = ({
                   styles.segmentedBtn,
                   paymentMode === 'credit' && [
                     styles.segmentedBtnActive,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : '#FFFFFF' },
+                    { backgroundColor: t.controlSurface },
                   ],
                 ]}
               >

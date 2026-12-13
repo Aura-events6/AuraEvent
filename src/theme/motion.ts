@@ -1,5 +1,6 @@
 export const motionTokens = {
   durPress: 100,
+  pressScale: 0.965,
   durHover: 150,
   durSpatial: 300,
   springOvershoot: {

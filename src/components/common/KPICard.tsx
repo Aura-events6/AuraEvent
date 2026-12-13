@@ -10,9 +10,10 @@ import {
 } from 'react-native';
 import { LucideIcon, ArrowUpRight, ArrowDownRight } from 'lucide-react-native';
 import { getThemeColors, getSemanticTone, SemanticVariant } from '../../theme/colors';
-import { typography } from '../../theme/typography';
+import { typography, tabularNumbers } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
+import { OPTICAL_THEME } from '../../theme/opticalSurfaceTokens';
 import { RollingNumberTicker } from '../dashboard/RollingNumberTicker';
 import { AppCard } from './AppCard';
 import { IconContainer } from './IconContainer';
@@ -37,6 +38,7 @@ export interface KPICardProps {
   trend?: KPTrendCompat;
   statusLabel?: string;
   statusVariant?: SemanticVariant;
+  subtitleVariant?: SemanticVariant;
   icon?: LucideIcon;
   iconElement?: React.ReactNode;
   variant?: SemanticVariant;
@@ -70,6 +72,7 @@ export const KPICard: React.FC<KPICardProps> = ({
   trend,
   statusLabel,
   statusVariant,
+  subtitleVariant,
   icon: Icon,
   iconElement,
   variant = 'gold',
@@ -87,6 +90,7 @@ export const KPICard: React.FC<KPICardProps> = ({
   const isDark = isDarkProp ?? theme === 'dark';
   const t = getThemeColors(isDark);
   const tone = getSemanticTone(isDark, variant);
+  const subtitleTone = getSemanticTone(isDark, subtitleVariant ?? variant);
 
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -133,7 +137,7 @@ export const KPICard: React.FC<KPICardProps> = ({
   return (
     <AppCard
       variant="glass"
-      padding={size === 'sm' ? 'sm' : 'lg'}
+      padding={size === 'sm' ? 'md' : 'lg'}
       accent={accentBorder ? variant : undefined}
       selected={selected}
       loading={loading}
@@ -142,7 +146,6 @@ export const KPICard: React.FC<KPICardProps> = ({
       accessibilityLabel={accessibilityLabel || `${label}: ${value ?? numericValue ?? ''}`}
       style={[
         styles.card,
-        size === 'sm' ? styles.cardSm : styles.cardMd,
         style,
       ]}
     >
@@ -170,14 +173,14 @@ export const KPICard: React.FC<KPICardProps> = ({
               suffix={suffix}
               decimals={decimals}
               fallbackText={value}
-              style={[valueTypography, styles.valueSpacing, { color: t.text }]}
+              style={[valueTypography, styles.valueSpacing, tabularNumbers, { color: t.text }]}
             />
           ) : (
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.78}
-              style={[valueTypography, styles.valueSpacing, { color: t.text }]}
+              style={[valueTypography, styles.valueSpacing, tabularNumbers, { color: t.text }]}
             >
               {value ?? '—'}
             </Text>
@@ -190,7 +193,7 @@ export const KPICard: React.FC<KPICardProps> = ({
                   numberOfLines={1}
                   style={[
                     typography.caption,
-                    { color: variant === 'neutral' ? t.textSecondary : tone.text, flexShrink: 1 },
+                    { color: subtitleTone.text, flexShrink: 1 },
                   ]}
                 >
                   {subtitle}
@@ -233,14 +236,8 @@ export const KPICard: React.FC<KPICardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: radius.xl,
+    borderRadius: OPTICAL_THEME.layout.cardRadius,
     justifyContent: 'center',
-  },
-  cardMd: {
-    minHeight: 102,
-  },
-  cardSm: {
-    minHeight: 84,
   },
   row: {
     flexDirection: 'row',
@@ -259,14 +256,14 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   valueSpacing: {
-    marginTop: 3,
+    marginTop: spacing.xxs,
   },
   footerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: spacing.xs,
-    marginTop: spacing.xxs + 1,
+    marginTop: spacing.xxs,
   },
   trendPill: {
     flexDirection: 'row',

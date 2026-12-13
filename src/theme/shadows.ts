@@ -3,20 +3,15 @@
  */
 
 import { ViewStyle } from 'react-native';
+import { OPTICAL_THEME } from './opticalSurfaceTokens';
 
 export function getCardShadow(isDark: boolean): ViewStyle {
-  return {
-    shadowColor: isDark ? '#000000' : '#1C1917',
-    shadowOffset: { width: 0, height: isDark ? 16 : 10 },
-    shadowOpacity: isDark ? 0.55 : 0.055,
-    shadowRadius: isDark ? 24 : 20,
-    elevation: isDark ? 6 : 2,
-  };
+  return isDark ? OPTICAL_THEME.surface.dark.shadow : OPTICAL_THEME.surface.light.shadow;
 }
 
 export function getSubcardShadow(isDark: boolean): ViewStyle {
   return {
-    shadowColor: isDark ? '#000000' : '#1C1917',
+    shadowColor: isDark ? '#000000' : '#583E1D',
     shadowOffset: { width: 0, height: isDark ? 6 : 3 },
     shadowOpacity: isDark ? 0.3 : 0.03,
     shadowRadius: isDark ? 10 : 8,

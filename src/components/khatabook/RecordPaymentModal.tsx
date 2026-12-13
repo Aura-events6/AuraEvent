@@ -218,14 +218,10 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
         <Animated.View
           style={[
             styles.modalContent,
-            glassStyles.getCardStyle(isDark),
+            glassStyles.getModalStyle(isDark),
             {
-              backgroundColor: isDark
-                ? 'rgba(28, 26, 24, 0.98)'
-                : 'rgba(255, 255, 255, 0.98)',
-              borderColor: isDark
-                ? 'rgba(214, 174, 107, 0.35)'
-                : 'rgba(198, 151, 73, 0.35)',
+              backgroundColor: t.modalSurface,
+              borderColor: t.modalBorder,
               transform: [
                 { translateY: sheetTranslateY },
                 { scale: sheetScale },

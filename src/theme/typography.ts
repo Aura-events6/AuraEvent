@@ -4,6 +4,7 @@
  */
 
 import { TextStyle } from 'react-native';
+import { OPTICAL_THEME } from './opticalSurfaceTokens';
 
 export const tabularNumbers: TextStyle = {
   fontVariant: ['tabular-nums'],
@@ -21,11 +22,7 @@ export const typography = {
 
   // Standard KPI & Dashboard card numerical value
   kpiValue: {
-    fontSize: 22,
-    fontWeight: '700',
-    letterSpacing: -0.4,
-    lineHeight: 28,
-    fontVariant: ['tabular-nums'],
+    ...OPTICAL_THEME.typography.kpiValue,
   } satisfies TextStyle,
 
   // Compact KPI / secondary numerical value
@@ -79,19 +76,18 @@ export const typography = {
 
   // KPI Card Top Label
   kpiLabel: {
-    fontSize: 12,
-    fontWeight: '500',
+    ...OPTICAL_THEME.typography.kpiLabel,
     letterSpacing: 0,
-    lineHeight: 16,
   } satisfies TextStyle,
 
   // KPI Subtitle / Trend / Caption
+  kpiSubtitle: {
+    ...OPTICAL_THEME.typography.kpiSubtitle,
+  } satisfies TextStyle,
+
   caption: {
-    fontSize: 11,
-    fontWeight: '600',
+    ...OPTICAL_THEME.typography.kpiSubtitle,
     letterSpacing: 0,
-    lineHeight: 15,
-    fontVariant: ['tabular-nums'],
   } satisfies TextStyle,
 
   // Status Pill / Micro Badge Text

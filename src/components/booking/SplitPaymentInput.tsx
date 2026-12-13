@@ -107,12 +107,8 @@ export const SplitPaymentInput: React.FC<SplitPaymentInputProps> = ({
           style={[
             styles.paymentCard,
             {
-              backgroundColor: isDark
-                ? 'rgba(35, 33, 30, 0.70)'
-                : 'rgba(255, 255, 255, 0.75)',
-              borderColor: isDark
-                ? 'rgba(255, 255, 255, 0.10)'
-                : 'rgba(198, 151, 73, 0.25)',
+              backgroundColor: t.subcard,
+              borderColor: t.subcardBorder,
             },
           ]}
         >

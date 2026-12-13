@@ -781,11 +781,9 @@ export const BookingDetailsScreen: React.FC = () => {
           style={[
             styles.bottomBar,
             {
-              backgroundColor: isDark ? '#1C1917' : '#FFFFFF',
-              borderTopColor: isDark
-                ? 'rgba(214, 174, 107, 0.20)'
-                : 'rgba(198, 151, 73, 0.18)',
-              paddingBottom: Math.max(insets.bottom, 14),
+              backgroundColor: t.card,
+              borderTopColor: t.cardBorder,
+              paddingBottom: Math.max(insets.bottom, 16),
             },
           ]}
         >
@@ -828,13 +826,9 @@ export const BookingDetailsScreen: React.FC = () => {
               style={({ pressed }) => [
                 styles.editBtn,
                 {
-                  backgroundColor: isDark
-                    ? 'rgba(214, 174, 107, 0.10)'
-                    : '#FFFFFF',
-                  borderColor: isDark
-                    ? 'rgba(214, 174, 107, 0.35)'
-                    : 'rgba(198, 151, 73, 0.35)',
-                  transform: [{ scale: pressed ? 0.96 : 1 }],
+                  backgroundColor: t.controlSurface,
+                  borderColor: t.controlBorder,
+                  transform: [{ scale: pressed ? 0.965 : 1 }],
                 },
               ]}
               accessibilityRole="button"

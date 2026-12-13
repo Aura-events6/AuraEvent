@@ -44,21 +44,17 @@ export const KhatabookFilterChips: React.FC<KhatabookFilterChipsProps> = ({
             style={({ pressed }) => [
               styles.chip,
               {
-                transform: [{ scale: pressed ? 0.94 : 1 }],
+                transform: [{ scale: pressed ? 0.965 : 1 }],
                 backgroundColor: isSelected
                   ? isDark
                     ? 'rgba(214, 174, 107, 0.25)'
                     : 'rgba(198, 151, 73, 0.20)'
-                  : isDark
-                  ? 'rgba(35, 33, 30, 0.65)'
-                  : 'rgba(255, 255, 255, 0.85)',
+                  : t.controlSurface,
                 borderColor: isSelected
                   ? isDark
                     ? colors.gold[400]
                     : colors.gold[600]
-                  : isDark
-                  ? 'rgba(255, 255, 255, 0.10)'
-                  : 'rgba(198, 151, 73, 0.20)',
+                  : t.controlBorder,
               },
             ]}
           >

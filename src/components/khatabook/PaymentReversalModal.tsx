@@ -190,11 +190,9 @@ export const PaymentReversalModal: React.FC<PaymentReversalModalProps> = ({
         <Animated.View
           style={[
             styles.modalContent,
-            glassStyles.getCardStyle(isDark),
+            glassStyles.getModalStyle(isDark),
             {
-              backgroundColor: isDark
-                ? 'rgba(28, 25, 23, 0.98)'
-                : 'rgba(255, 255, 255, 0.98)',
+              backgroundColor: t.modalSurface,
               borderColor: '#EF4444',
               transform: [
                 { translateY: sheetTranslateY },

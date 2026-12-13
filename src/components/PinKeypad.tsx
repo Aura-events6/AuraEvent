@@ -73,8 +73,8 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({
     onBackspace();
   };
 
-  const keyBg = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.85)';
-  const keyBorder = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(198, 151, 73, 0.25)';
+  const keyBg = t.controlSurface;
+  const keyBorder = t.controlBorder;
   const digitColor = t.text;
   const subtextColor = t.textSubtle;
   const iconColor = isDark ? '#D4D4D8' : '#44403C';

@@ -474,9 +474,9 @@ export const RegisterHallScreen: React.FC = () => {
                   style={({ pressed }) => [
                     styles.slotOption,
                     {
-                      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.85)',
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(198, 151, 73, 0.28)',
-                      transform: [{ scale: pressed ? 0.97 : 1 }],
+                      backgroundColor: t.controlSurface,
+                      borderColor: t.controlBorder,
+                      transform: [{ scale: pressed ? 0.965 : 1 }],
                     },
                     slotMode === 'two-slot' && styles.slotOptionActive,
                   ]}
@@ -510,9 +510,9 @@ export const RegisterHallScreen: React.FC = () => {
                   style={({ pressed }) => [
                     styles.slotOption,
                     {
-                      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.85)',
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(198, 151, 73, 0.28)',
-                      transform: [{ scale: pressed ? 0.97 : 1 }],
+                      backgroundColor: t.controlSurface,
+                      borderColor: t.controlBorder,
+                      transform: [{ scale: pressed ? 0.965 : 1 }],
                     },
                     slotMode === 'full-day' && styles.slotOptionActive,
                   ]}

@@ -68,16 +68,12 @@ export const SlotChipsGroup: React.FC<SlotChipsGroupProps> = ({
                     ? isDark
                       ? 'rgba(214, 174, 107, 0.22)'
                       : 'rgba(198, 151, 73, 0.18)'
-                    : isDark
-                    ? 'rgba(35, 33, 30, 0.65)'
-                    : 'rgba(255, 255, 255, 0.75)',
+                    : t.controlSurface,
                   borderColor: isSelected
                     ? isDark
                       ? colors.gold[400]
                       : colors.gold[600]
-                    : isDark
-                    ? 'rgba(255, 255, 255, 0.10)'
-                    : 'rgba(198, 151, 73, 0.25)',
+                    : t.controlBorder,
                   transform: [{ scale: pressed ? 0.965 : 1 }],
                 },
               ]}

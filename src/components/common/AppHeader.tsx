@@ -15,6 +15,8 @@ import { glassStyles } from '../../theme/glass';
 import { typography } from '../../theme/typography';
 import { spacing, layout } from '../../theme/spacing';
 import { radius } from '../../theme/radius';
+import { OPTICAL_THEME } from '../../theme/opticalSurfaceTokens';
+import { OpticalCard } from './OpticalCard';
 import { IconContainer } from './IconContainer';
 import { StatusBadge } from './StatusBadge';
 import { useAuth } from '../../context/AuthContext';
@@ -54,73 +56,87 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   const { width } = useWindowDimensions();
   const isMobile = width < 600;
 
+  const headerBody = (
+    <>
+      <View style={styles.leftRow}>
+        {onBack ? (
+          <Pressable
+            onPress={onBack}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            style={({ pressed }) => [
+              styles.backBtn,
+              glassStyles.getControlStyle(isDark),
+              pressed ? { transform: [{ scale: OPTICAL_THEME.layout.pressScale }] } : null,
+            ]}
+          >
+            <ArrowLeft size={19} color={t.text} strokeWidth={2.2} />
+          </Pressable>
+        ) : leftIcon ? (
+          <IconContainer variant="goldGradient" size="md" isDark={isDark}>
+            {leftIcon}
+          </IconContainer>
+        ) : null}
+
+        <View style={styles.titleCol}>
+          <View style={styles.titleLine}>
+            <Text numberOfLines={1} style={[typography.screenTitle, { color: t.text, flexShrink: 1 }]}>
+              {title}
+            </Text>
+            {badgeLabel ? (
+              <StatusBadge
+                label={badgeLabel}
+                variant={badgeVariant}
+                size="sm"
+                dot
+                isDark={isDark}
+              />
+            ) : null}
+          </View>
+          {subtitle ? (
+            <Text numberOfLines={1} style={[typography.caption, { color: t.textMuted, marginTop: 1 }]}>
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+
+      {rightActions ? <View style={styles.rightRow}>{rightActions}</View> : null}
+    </>
+  );
+
   return (
     <View
       style={[
         styles.wrapper,
         {
-          paddingTop: Platform.OS === 'android' ? 26 : 10,
+          paddingTop: Platform.OS === 'android' ? 24 : 12,
           paddingHorizontal: isMobile ? layout.screenPaddingMobile : layout.screenPaddingTablet,
         },
         style,
       ]}
     >
-      <View
-        style={[
-          styles.bar,
-          floating
-            ? glassStyles.getCardStyle(isDark)
-            : {
-                borderBottomWidth: 1,
-                borderBottomColor: t.divider,
-              },
-        ]}
-      >
-        <View style={styles.leftRow}>
-          {onBack ? (
-            <Pressable
-              onPress={onBack}
-              accessibilityRole="button"
-              accessibilityLabel="Go back"
-              style={({ pressed }) => [
-                styles.backBtn,
-                glassStyles.getControlStyle(isDark),
-                pressed ? { transform: [{ scale: 0.94 }] } : null,
-              ]}
-            >
-              <ArrowLeft size={19} color={t.text} strokeWidth={2.2} />
-            </Pressable>
-          ) : leftIcon ? (
-            <IconContainer variant="goldGradient" size="md" isDark={isDark}>
-              {leftIcon}
-            </IconContainer>
-          ) : null}
-
-          <View style={styles.titleCol}>
-            <View style={styles.titleLine}>
-              <Text numberOfLines={1} style={[typography.screenTitle, { color: t.text, flexShrink: 1 }]}>
-                {title}
-              </Text>
-              {badgeLabel ? (
-                <StatusBadge
-                  label={badgeLabel}
-                  variant={badgeVariant}
-                  size="sm"
-                  dot
-                  isDark={isDark}
-                />
-              ) : null}
-            </View>
-            {subtitle ? (
-              <Text numberOfLines={1} style={[typography.caption, { color: t.textMuted, marginTop: 1 }]}>
-                {subtitle}
-              </Text>
-            ) : null}
-          </View>
+      {floating ? (
+        <OpticalCard
+          isDark={isDark}
+          radius={OPTICAL_THEME.layout.cardRadius}
+          style={styles.bar}
+        >
+          {headerBody}
+        </OpticalCard>
+      ) : (
+        <View
+          style={[
+            styles.bar,
+            {
+              borderBottomWidth: 1,
+              borderBottomColor: t.divider,
+            },
+          ]}
+        >
+          {headerBody}
         </View>
-
-        {rightActions ? <View style={styles.rightRow}>{rightActions}</View> : null}
-      </View>
+      )}
     </View>
   );
 };

@@ -10,6 +10,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { X, ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react-native';
 import { colors } from '../../theme/colors';
+import { OPTICAL_THEME } from '../../theme/opticalSurfaceTokens';
 import { motionTokens } from '../../theme/motion';
 import { useBackOverlay } from '../../hooks/useBackOverlay';
 
@@ -115,8 +116,8 @@ export const MonthPickerModal: React.FC<MonthPickerModalProps> = ({
           style={[
             styles.modalCard,
             {
-              backgroundColor: isDark ? '#1C1917' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(214, 174, 107, 0.25)' : '#ECE8E1',
+              backgroundColor: t.modalSurface,
+              borderColor: t.modalBorder,
               transform: [
                 { scale: scaleAnim },
                 { translateY: translateYAnim },
@@ -142,8 +143,8 @@ export const MonthPickerModal: React.FC<MonthPickerModalProps> = ({
               style={({ pressed }) => [
                 styles.closeButton,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F3F4F6',
-                  transform: [{ scale: pressed ? 0.90 : 1 }],
+                  backgroundColor: t.subcard,
+                  transform: [{ scale: pressed ? OPTICAL_THEME.layout.pressScale : 1 }],
                 },
               ]}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -158,8 +159,8 @@ export const MonthPickerModal: React.FC<MonthPickerModalProps> = ({
             style={[
               styles.yearRow,
               {
-                backgroundColor: isDark ? 'rgba(214, 174, 107, 0.08)' : '#FBF9F5',
-                borderColor: isDark ? 'rgba(214, 174, 107, 0.22)' : 'rgba(198, 151, 73, 0.22)',
+                backgroundColor: t.subcard,
+                borderColor: t.subcardBorder,
               },
             ]}
           >
@@ -168,9 +169,9 @@ export const MonthPickerModal: React.FC<MonthPickerModalProps> = ({
               style={({ pressed }) => [
                 styles.navBtn,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#FFFFFF',
-                  borderColor: isDark ? 'rgba(214, 174, 107, 0.25)' : 'rgba(198, 151, 73, 0.22)',
-                  transform: [{ scale: pressed ? 0.92 : 1 }],
+                  backgroundColor: t.controlSurface,
+                  borderColor: t.controlBorder,
+                  transform: [{ scale: pressed ? OPTICAL_THEME.layout.pressScale : 1 }],
                 },
               ]}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -188,9 +189,9 @@ export const MonthPickerModal: React.FC<MonthPickerModalProps> = ({
               style={({ pressed }) => [
                 styles.navBtn,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#FFFFFF',
-                  borderColor: isDark ? 'rgba(214, 174, 107, 0.25)' : 'rgba(198, 151, 73, 0.22)',
-                  transform: [{ scale: pressed ? 0.92 : 1 }],
+                  backgroundColor: t.controlSurface,
+                  borderColor: t.controlBorder,
+                  transform: [{ scale: pressed ? OPTICAL_THEME.layout.pressScale : 1 }],
                 },
               ]}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -232,8 +233,8 @@ export const MonthPickerModal: React.FC<MonthPickerModalProps> = ({
                       style={[
                         styles.monthCellDefault,
                         {
-                          backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FBF9F5',
-                          borderColor: isDark ? 'rgba(214, 174, 107, 0.16)' : 'rgba(198, 151, 73, 0.18)',
+                          backgroundColor: t.subcard,
+                          borderColor: t.subcardBorder,
                         },
                       ]}
                     >

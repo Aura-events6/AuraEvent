@@ -26,7 +26,7 @@ export const layout = {
   modalPadding: 24,
   cardGap: 14,
   gridGap: 12,
-  sectionGap: 24,
+  sectionGap: 28,
   touchTargetMin: 44,
   iconBoxSize: 44,
   iconBoxSmSize: 36,

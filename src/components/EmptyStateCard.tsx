@@ -102,7 +102,7 @@ export const EmptyStateCard: React.FC<EmptyStateCardProps> = ({
           icon: <Clock size={20} color={colors.white} strokeWidth={2.2} />,
           badgeColors: isDark ? ['#44403C', '#292524'] : ['#C69749', '#9E7432'],
           ringBorder: t.subcardBorder,
-          glowBg: isDark ? 'rgba(255, 255, 255, 0.03)' : t.goldPillBg,
+          glowBg: t.goldPillBg,
           accent: 'gold',
           isPrimaryCta: false,
         };

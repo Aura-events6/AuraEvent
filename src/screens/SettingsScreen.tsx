@@ -58,7 +58,8 @@ import {
   ExitAppModal,
 } from '../components';
 import { motionTokens } from '../theme/motion';
-import { ScreenBackground } from '../components/common';
+import { ScreenBackground, OpticalCard } from '../components/common';
+import { OPTICAL_THEME } from '../theme/opticalSurfaceTokens';
 import {
   fetchHallSettings,
   updateHallSettings,
@@ -603,16 +604,12 @@ export const SettingsScreen: React.FC = () => {
         }
       >
         {/* 1. OWNER PROFILE CARD */}
-        <Pressable
-          style={({ pressed }) => [
-            styles.profileCard,
-            glassStyles.getCardStyle(isDark),
-            {
-              transform: [{ scale: pressed ? 0.985 : 1 }],
-            },
-          ]}
+        <OpticalCard
+          isDark={isDark}
+          radius={OPTICAL_THEME.layout.cardRadius}
+          padding={0}
+          style={styles.profileCard}
           onPress={isOwner ? openProfileModal : undefined}
-          accessibilityRole="button"
           accessibilityLabel="Edit Owner Profile"
         >
           <View style={styles.profileLeft}>
@@ -660,20 +657,17 @@ export const SettingsScreen: React.FC = () => {
               color={isDark ? 'rgba(245, 245, 244, 0.35)' : 'rgba(28, 25, 23, 0.35)'}
             />
           )}
-        </Pressable>
+        </OpticalCard>
 
         {/* 2. WORKSPACE */}
         {(isOwner || hasAnalyticsAccess) && (
           <View style={styles.sectionWrap}>
             <Text style={[styles.sectionEyebrow, { color: t.textSubtle }]}>Workspace</Text>
-            <View
-              style={[
-                styles.groupedCard,
-                {
-                  backgroundColor: isDark ? colors.dark.card : colors.light.card,
-                  borderColor: isDark ? 'rgba(214, 174, 107, 0.16)' : 'rgba(198, 151, 73, 0.16)',
-                },
-              ]}
+            <OpticalCard
+              isDark={isDark}
+              radius={20}
+              padding={0}
+              style={styles.groupedCard}
             >
               {isOwner && (
                 <Pressable
@@ -816,21 +810,18 @@ export const SettingsScreen: React.FC = () => {
                   </Pressable>
                 </>
               )}
-            </View>
+            </OpticalCard>
           </View>
         )}
 
         {/* 3. HALL PROFILE */}
         <View style={styles.sectionWrap}>
           <Text style={[styles.sectionEyebrow, { color: t.textSubtle }]}>Hall Profile</Text>
-          <View
-            style={[
-              styles.groupedCard,
-              {
-                backgroundColor: isDark ? colors.dark.card : colors.light.card,
-                borderColor: isDark ? 'rgba(214, 174, 107, 0.16)' : 'rgba(198, 151, 73, 0.16)',
-              },
-            ]}
+          <OpticalCard
+            isDark={isDark}
+            radius={20}
+            padding={0}
+            style={styles.groupedCard}
           >
             {/* Hall Name */}
             <Pressable
@@ -988,21 +979,18 @@ export const SettingsScreen: React.FC = () => {
                 )}
               </View>
             </Pressable>
-          </View>
+          </OpticalCard>
         </View>
 
         {/* 4. BOOKINGS & SLOTS (OWNER ONLY) */}
         {isOwner && (
           <View style={styles.sectionWrap}>
             <Text style={[styles.sectionEyebrow, { color: t.textSubtle }]}>Bookings & Slots</Text>
-            <View
-              style={[
-                styles.groupedCard,
-                {
-                  backgroundColor: isDark ? colors.dark.card : colors.light.card,
-                  borderColor: isDark ? 'rgba(214, 174, 107, 0.16)' : 'rgba(198, 151, 73, 0.16)',
-                },
-              ]}
+            <OpticalCard
+              isDark={isDark}
+              radius={20}
+              padding={0}
+              style={styles.groupedCard}
             >
               {/* Full-Day Mode Switch */}
               <View style={styles.iosRow}>
@@ -1110,21 +1098,18 @@ export const SettingsScreen: React.FC = () => {
                   />
                 </View>
               </Pressable>
-            </View>
+            </OpticalCard>
           </View>
         )}
 
         {/* 5. PREFERENCES & ALERTS */}
         <View style={styles.sectionWrap}>
           <Text style={[styles.sectionEyebrow, { color: t.textSubtle }]}>Preferences & Alerts</Text>
-          <View
-            style={[
-              styles.groupedCard,
-              {
-                backgroundColor: isDark ? colors.dark.card : colors.light.card,
-                borderColor: isDark ? 'rgba(214, 174, 107, 0.16)' : 'rgba(198, 151, 73, 0.16)',
-              },
-            ]}
+          <OpticalCard
+            isDark={isDark}
+            radius={20}
+            padding={0}
+            style={styles.groupedCard}
           >
             {/* Dark Mode Switch */}
             <View style={styles.iosRow}>
@@ -1219,20 +1204,17 @@ export const SettingsScreen: React.FC = () => {
                 </View>
               </>
             )}
-          </View>
+          </OpticalCard>
         </View>
 
         {/* 6. SECURITY */}
         <View style={styles.sectionWrap}>
           <Text style={[styles.sectionEyebrow, { color: t.textSubtle }]}>Security</Text>
-          <View
-            style={[
-              styles.groupedCard,
-              {
-                backgroundColor: isDark ? colors.dark.card : colors.light.card,
-                borderColor: isDark ? 'rgba(214, 174, 107, 0.16)' : 'rgba(198, 151, 73, 0.16)',
-              },
-            ]}
+          <OpticalCard
+            isDark={isDark}
+            radius={20}
+            padding={0}
+            style={styles.groupedCard}
           >
             {/* App Lock PIN */}
             <Pressable
@@ -1351,7 +1333,7 @@ export const SettingsScreen: React.FC = () => {
                 color={isDark ? colors.status.danger.dark : colors.status.danger.light}
               />
             </Pressable>
-          </View>
+          </OpticalCard>
         </View>
       </ScrollView>
 
@@ -2089,19 +2071,13 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   profileCard: {
-    padding: 14,
+    padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderRadius: 22,
-    borderWidth: 1,
+    borderRadius: OPTICAL_THEME.layout.cardRadius,
     marginBottom: 20,
     marginTop: 4,
-    shadowColor: '#1C1917',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
-    elevation: 2,
   },
   profileLeft: {
     flexDirection: 'row',
@@ -2155,13 +2131,6 @@ const styles = StyleSheet.create({
   },
   groupedCard: {
     borderRadius: 20,
-    borderWidth: 1,
-    overflow: 'hidden',
-    shadowColor: '#1C1917',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
-    elevation: 2,
   },
   iosRow: {
     minHeight: 50,

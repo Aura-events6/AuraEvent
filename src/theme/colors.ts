@@ -3,7 +3,7 @@
  * Extracted from the Royal Palace Glassmorphism reference design language.
  */
 
-import { Platform } from 'react-native';
+import { OPTICAL_THEME } from './opticalSurfaceTokens';
 
 export const colors = {
   // Royal Champagne Gold Scale
@@ -21,12 +21,12 @@ export const colors = {
   },
 
   // Primary Button Gradients (135deg Metallic Champagne Gold)
-  goldGradient: ['#D6AE6B', '#B8863B'] as const,
-  goldGradientDark: ['#DFB978', '#C29142'] as const,
+  goldGradient: OPTICAL_THEME.accents.goldButton.light,
+  goldGradientDark: OPTICAL_THEME.accents.goldButton.dark,
 
   // Ambient Screen Gradients (160deg Warm Ivory / Warm Espresso)
-  lightGradient: ['#FCFBF9', '#F5F1EA', '#EFECE6'] as const,
-  darkGradient: ['#0F0E0C', '#141210', '#171512'] as const,
+  lightGradient: OPTICAL_THEME.canvas.light.gradient,
+  darkGradient: OPTICAL_THEME.canvas.dark.gradient,
 
   // Fixed Contrast Colors
   onGold: '#FFFFFF',
@@ -43,44 +43,45 @@ export const colors = {
     backgroundTertiary: '#EFECE6',
     backdrop: 'rgba(28, 25, 23, 0.48)',
 
-    // 4-Tier Surface Elevation
-    card: Platform.OS === 'web' ? 'rgba(255, 255, 255, 0.74)' : '#FFFFFF',
-    cardBorder: Platform.OS === 'web' ? 'rgba(255, 255, 255, 0.92)' : 'rgba(198, 151, 73, 0.16)',
-    subcard: Platform.OS === 'web' ? 'rgba(255, 255, 255, 0.54)' : '#FAF7F2',
-    subcardBorder: 'rgba(198, 151, 73, 0.22)',
-    controlSurface: Platform.OS === 'web' ? 'rgba(255, 255, 255, 0.88)' : '#FFFFFF',
-    controlBorder: 'rgba(198, 151, 73, 0.30)',
-    readonlySurface: Platform.OS === 'web' ? 'rgba(250, 247, 242, 0.72)' : '#FAF7F2',
-    modalSurface: Platform.OS === 'web' ? 'rgba(255, 253, 250, 0.96)' : '#FFFDFA',
-    modalHeaderSurface: '#FBF9F5',
+    // 4-Tier Surface Elevation (100% Opaque Optical Match)
+    card: OPTICAL_THEME.surface.light.cardSolid,
+    cardBorder: OPTICAL_THEME.surface.light.cardBorder,
+    subcard: OPTICAL_THEME.surface.light.subcardBg,
+    subcardBorder: OPTICAL_THEME.surface.light.subcardBorder,
+    controlSurface: OPTICAL_THEME.surface.light.controlBg,
+    controlBorder: OPTICAL_THEME.surface.light.controlBorder,
+    readonlySurface: OPTICAL_THEME.surface.light.cardSolid,
+    modalSurface: OPTICAL_THEME.surface.light.modalBg,
+    modalBorder: OPTICAL_THEME.surface.light.modalBorder,
+    modalHeaderSurface: OPTICAL_THEME.surface.light.subcardBg,
 
     // Inputs & Focus
-    input: Platform.OS === 'web' ? 'rgba(255, 255, 255, 0.88)' : '#FFFFFF',
-    inputBorder: 'rgba(198, 151, 73, 0.30)',
+    input: OPTICAL_THEME.surface.light.controlBg,
+    inputBorder: OPTICAL_THEME.surface.light.controlBorder,
     focusBorder: '#C69749',
     focusRing: 'rgba(198, 151, 73, 0.28)',
-    floatingLabelBg: '#FCF9F2',
+    floatingLabelBg: OPTICAL_THEME.surface.light.controlBg,
 
     // Typography Hierarchy
-    text: '#1C1917',
-    textSecondary: '#57534E',
-    textMuted: '#78716C',
+    text: OPTICAL_THEME.text.light.primary,
+    textSecondary: OPTICAL_THEME.text.light.secondary,
+    textMuted: OPTICAL_THEME.text.light.muted,
     textSubtle: 'rgba(28, 25, 23, 0.45)',
 
     // Brand & Semantic Accents
-    accent: '#9A6B26',
-    accentBg: 'rgba(198, 151, 73, 0.14)',
-    goldText: '#9A6B26',
-    goldPillBg: 'rgba(198, 151, 73, 0.14)',
-    emeraldText: '#047857',
-    emeraldPillBg: 'rgba(16, 185, 129, 0.14)',
-    amberText: '#B45309',
-    amberPillBg: 'rgba(245, 158, 11, 0.14)',
-    roseText: '#E11D48',
-    rosePillBg: 'rgba(244, 63, 94, 0.12)',
+    accent: OPTICAL_THEME.accents.gold.light.text,
+    accentBg: OPTICAL_THEME.accents.gold.light.bg,
+    goldText: OPTICAL_THEME.accents.gold.light.text,
+    goldPillBg: OPTICAL_THEME.accents.gold.light.bg,
+    emeraldText: OPTICAL_THEME.accents.emerald.light.text,
+    emeraldPillBg: OPTICAL_THEME.accents.emerald.light.bg,
+    amberText: OPTICAL_THEME.accents.amber.light.text,
+    amberPillBg: OPTICAL_THEME.accents.amber.light.bg,
+    roseText: OPTICAL_THEME.accents.rose.light.text,
+    rosePillBg: OPTICAL_THEME.accents.rose.light.bg,
     infoText: '#4F46E5',
     infoPillBg: 'rgba(99, 102, 241, 0.12)',
-    neutralPillBg: 'rgba(120, 113, 108, 0.12)',
+    neutralPillBg: OPTICAL_THEME.accents.neutral.light.bg,
 
     // Borders, Dividers & Ambient Glows
     border: 'rgba(198, 151, 73, 0.15)',
@@ -105,44 +106,45 @@ export const colors = {
     backgroundTertiary: '#171512',
     backdrop: 'rgba(0, 0, 0, 0.72)',
 
-    // 4-Tier Surface Elevation
-    card: Platform.OS === 'web' ? 'rgba(26, 24, 21, 0.74)' : '#1A1815',
-    cardBorder: 'rgba(229, 198, 135, 0.16)',
-    subcard: Platform.OS === 'web' ? 'rgba(36, 33, 29, 0.68)' : '#24211D',
-    subcardBorder: 'rgba(229, 198, 135, 0.14)',
-    controlSurface: Platform.OS === 'web' ? 'rgba(46, 42, 37, 0.88)' : '#2E2A25',
-    controlBorder: 'rgba(229, 198, 135, 0.28)',
-    readonlySurface: Platform.OS === 'web' ? 'rgba(31, 28, 24, 0.55)' : '#1F1C18',
-    modalSurface: Platform.OS === 'web' ? 'rgba(38, 35, 31, 0.96)' : '#26231F',
+    // 4-Tier Surface Elevation (100% Opaque Optical Match)
+    card: OPTICAL_THEME.surface.dark.cardSolid,
+    cardBorder: OPTICAL_THEME.surface.dark.cardBorder,
+    subcard: OPTICAL_THEME.surface.dark.subcardBg,
+    subcardBorder: OPTICAL_THEME.surface.dark.subcardBorder,
+    controlSurface: OPTICAL_THEME.surface.dark.controlBg,
+    controlBorder: OPTICAL_THEME.surface.dark.controlBorder,
+    readonlySurface: '#1F1C18',
+    modalSurface: OPTICAL_THEME.surface.dark.modalBg,
+    modalBorder: OPTICAL_THEME.surface.dark.modalBorder,
     modalHeaderSurface: '#23201C',
 
     // Inputs & Focus
-    input: Platform.OS === 'web' ? 'rgba(46, 42, 37, 0.88)' : '#2E2A25',
-    inputBorder: 'rgba(229, 198, 135, 0.28)',
+    input: OPTICAL_THEME.surface.dark.controlBg,
+    inputBorder: OPTICAL_THEME.surface.dark.controlBorder,
     focusBorder: '#E5C687',
     focusRing: 'rgba(229, 198, 135, 0.24)',
-    floatingLabelBg: '#26231F',
+    floatingLabelBg: OPTICAL_THEME.surface.dark.modalBg,
 
     // Typography Hierarchy (Anti-Halation Alabaster)
-    text: '#F5F2EB',
-    textSecondary: '#C7C1B8',
-    textMuted: '#8F887D',
+    text: OPTICAL_THEME.text.dark.primary,
+    textSecondary: OPTICAL_THEME.text.dark.secondary,
+    textMuted: OPTICAL_THEME.text.dark.muted,
     textSubtle: 'rgba(245, 242, 235, 0.45)',
 
     // Brand & Semantic Accents (Lifted for Dark Mode)
-    accent: '#E5C687',
-    accentBg: 'rgba(229, 198, 135, 0.14)',
-    goldText: '#E5C687',
-    goldPillBg: 'rgba(229, 198, 135, 0.14)',
-    emeraldText: '#4ADE80',
-    emeraldPillBg: 'rgba(74, 222, 128, 0.14)',
-    amberText: '#FBBF24',
-    amberPillBg: 'rgba(251, 191, 36, 0.14)',
-    roseText: '#FB7185',
-    rosePillBg: 'rgba(251, 113, 133, 0.15)',
+    accent: OPTICAL_THEME.accents.gold.dark.text,
+    accentBg: OPTICAL_THEME.accents.gold.dark.bg,
+    goldText: OPTICAL_THEME.accents.gold.dark.text,
+    goldPillBg: OPTICAL_THEME.accents.gold.dark.bg,
+    emeraldText: OPTICAL_THEME.accents.emerald.dark.text,
+    emeraldPillBg: OPTICAL_THEME.accents.emerald.dark.bg,
+    amberText: OPTICAL_THEME.accents.amber.dark.text,
+    amberPillBg: OPTICAL_THEME.accents.amber.dark.bg,
+    roseText: OPTICAL_THEME.accents.rose.dark.text,
+    rosePillBg: OPTICAL_THEME.accents.rose.dark.bg,
     infoText: '#A5B4FC',
     infoPillBg: 'rgba(165, 180, 252, 0.14)',
-    neutralPillBg: 'rgba(199, 193, 184, 0.12)',
+    neutralPillBg: OPTICAL_THEME.accents.neutral.dark.bg,
 
     // Borders, Dividers & Ambient Glows
     border: 'rgba(229, 198, 135, 0.14)',

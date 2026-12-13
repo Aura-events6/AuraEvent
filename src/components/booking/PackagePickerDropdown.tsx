@@ -41,12 +41,8 @@ export const PackagePickerDropdown: React.FC<PackagePickerDropdownProps> = ({
         style={[
           styles.triggerBtn,
           {
-            backgroundColor: isDark
-              ? 'rgba(35, 33, 30, 0.75)'
-              : 'rgba(255, 255, 255, 0.85)',
-            borderColor: isDark
-              ? 'rgba(214, 174, 107, 0.35)'
-              : 'rgba(198, 151, 73, 0.35)',
+            backgroundColor: t.controlSurface,
+            borderColor: t.controlBorder,
           },
         ]}
       >
@@ -86,12 +82,8 @@ export const PackagePickerDropdown: React.FC<PackagePickerDropdownProps> = ({
           style={[
             styles.optionsList,
             {
-              backgroundColor: isDark
-                ? 'rgba(35, 33, 30, 0.98)'
-                : 'rgba(255, 255, 255, 0.98)',
-              borderColor: isDark
-                ? 'rgba(214, 174, 107, 0.4)'
-                : 'rgba(198, 151, 73, 0.4)',
+              backgroundColor: t.modalSurface,
+              borderColor: t.modalBorder,
             },
           ]}
         >

@@ -27,6 +27,7 @@ import { glassStyles } from '../theme/glass';
 import { spacing, layout } from '../theme/spacing';
 import { radius } from '../theme/radius';
 import { typography } from '../theme/typography';
+import { OPTICAL_THEME } from '../theme/opticalSurfaceTokens';
 import {
   WeeklyCalendarResponse,
   BookingSlot,
@@ -45,7 +46,7 @@ import {
 import { useRealtimeCalendar } from '../hooks/useRealtimeCalendar';
 import { useNavigation } from '@react-navigation/native';
 import { fetchWeeklyCalendar } from '../services/calendarService';
-import { ScreenBackground, AppCard, IconContainer } from '../components/common';
+import { ScreenBackground, OpticalCard, AppCard, IconContainer } from '../components/common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   SummaryRevenueHeader,
@@ -99,13 +100,7 @@ export const CalendarScreen: React.FC = () => {
   // Interpolated header compression
   const headerPaddingV = scrollY.interpolate({
     inputRange: [0, 40],
-    outputRange: [14, 8],
-    extrapolate: 'clamp',
-  });
-
-  const headerRadius = scrollY.interpolate({
-    inputRange: [0, 40],
-    outputRange: [20, 16],
+    outputRange: [12, 8],
     extrapolate: 'clamp',
   });
 
@@ -274,41 +269,45 @@ export const CalendarScreen: React.FC = () => {
           },
         ]}
       >
-        <Animated.View
-          style={[
-            styles.headerContainer,
-            glassStyles.getCardStyle(isDark),
-            {
-              paddingVertical: headerPaddingV,
-              borderRadius: headerRadius,
-            },
-          ]}
+        <OpticalCard
+          isDark={isDark}
+          radius={OPTICAL_THEME.layout.cardRadius}
+          padding={0}
         >
-          <View style={styles.brandRow}>
-            <Animated.View
-              style={{
-                opacity: emblemOpacityAnim,
-                transform: [
-                  { scale: Animated.multiply(emblemScaleAnim, scrollEmblemScale) },
-                ],
-              }}
-            >
-              <LinearGradient colors={colors.goldGradient} style={styles.headerEmblem}>
-                <Crown size={20} color="#FFFFFF" />
-              </LinearGradient>
-            </Animated.View>
-            <View style={{ flex: 1 }}>
-              <View style={styles.titleRow}>
-                <Text style={[styles.headerTitle, { color: t.text }]} numberOfLines={1}>
-                  {calendarData?.hall?.name || hall?.name || 'Aura Convention'}
+          <Animated.View
+            style={[
+              styles.headerContainer,
+              {
+                paddingVertical: headerPaddingV,
+              },
+            ]}
+          >
+            <View style={styles.brandRow}>
+              <Animated.View
+                style={{
+                  opacity: emblemOpacityAnim,
+                  transform: [
+                    { scale: Animated.multiply(emblemScaleAnim, scrollEmblemScale) },
+                  ],
+                }}
+              >
+                <LinearGradient colors={colors.goldGradient} style={styles.headerEmblem}>
+                  <Crown size={20} color="#FFFFFF" />
+                </LinearGradient>
+              </Animated.View>
+              <View style={{ flex: 1 }}>
+                <View style={styles.titleRow}>
+                  <Text style={[styles.headerTitle, { color: t.text }]} numberOfLines={1}>
+                    {calendarData?.hall?.name || hall?.name || 'Aura Convention'}
+                  </Text>
+                </View>
+                <Text style={[styles.headerSubtitle, { color: t.textMuted }]}>
+                  Calendar & Slot Availability
                 </Text>
               </View>
-              <Text style={[styles.headerSubtitle, { color: t.textMuted }]}>
-                Calendar & Slot Availability
-              </Text>
             </View>
-          </View>
-        </Animated.View>
+          </Animated.View>
+        </OpticalCard>
       </View>
 
       <Animated.ScrollView
@@ -431,12 +430,12 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   headerContainer: {
-    borderRadius: 20,
-    padding: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: 12,
   },
   brandRow: {
     flexDirection: 'row',
@@ -445,9 +444,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerEmblem: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
+    width: 44,
+    height: 44,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: colors.gold[500],

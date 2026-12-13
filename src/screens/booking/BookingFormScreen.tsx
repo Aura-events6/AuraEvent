@@ -33,7 +33,8 @@ import {
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
 import { colors, getThemeColors } from '../../theme/colors';
-import { ScreenBackground } from '../../components/common';
+import { ScreenBackground, OpticalCard } from '../../components/common';
+import { OPTICAL_THEME } from '../../theme/opticalSurfaceTokens';
 import {
   BookingStepIndicator,
   BookingSummaryCard,
@@ -703,21 +704,12 @@ export const BookingFormScreen: React.FC = () => {
             </Animated.View>
           )}
 
-          {/* SINGLE MAIN ENCLOSING GLASS CARD (Matching lines 210-544) */}
-          <View
-            style={[
-              styles.mainGlassCard,
-              {
-                backgroundColor: isDark
-                  ? 'rgba(26, 23, 20, 0.85)'
-                  : Platform.OS === 'web'
-                  ? 'rgba(255, 255, 255, 0.85)'
-                  : '#FFFFFF',
-                borderColor: isDark
-                  ? 'rgba(214, 174, 107, 0.20)'
-                  : 'rgba(255, 255, 255, 0.95)',
-              },
-            ]}
+          {/* SINGLE MAIN ENCLOSING ZERO-BLUR OPTICAL CARD */}
+          <OpticalCard
+            isDark={isDark}
+            radius={OPTICAL_THEME.layout.cardRadius}
+            padding={0}
+            style={styles.mainGlassCard}
           >
             {/* ============================================================== */}
             {/* STEP 1: CONTACT & SCHEDULE (Matching New-Booking-form.html)    */}
@@ -1225,11 +1217,11 @@ export const BookingFormScreen: React.FC = () => {
                               : [
                                   styles.advModeBtnUnselected,
                                   {
-                                    backgroundColor: isDark ? 'rgba(30, 28, 26, 0.70)' : '#FFFFFF',
-                                    borderColor: isDark ? 'rgba(214, 174, 107, 0.25)' : 'rgba(198, 151, 73, 0.30)',
+                                    backgroundColor: t.controlSurface,
+                                    borderColor: t.controlBorder,
                                   },
                                 ],
-                            { transform: [{ scale: pressed ? 0.95 : 1 }] },
+                            { transform: [{ scale: pressed ? OPTICAL_THEME.layout.pressScale : 1 }] },
                           ]}
                           accessibilityRole="button"
                           accessibilityState={{ selected: isSelected }}
@@ -1347,9 +1339,9 @@ export const BookingFormScreen: React.FC = () => {
                   style={({ pressed }) => [
                     styles.navBtnBack,
                     {
-                      backgroundColor: isDark ? 'rgba(30, 28, 26, 0.72)' : 'rgba(255, 255, 255, 0.76)',
-                      borderColor: isDark ? 'rgba(214, 174, 107, 0.20)' : 'rgba(255, 255, 255, 0.95)',
-                      transform: [{ scale: pressed ? 0.95 : 1 }],
+                      backgroundColor: t.controlSurface,
+                      borderColor: t.controlBorder,
+                      transform: [{ scale: pressed ? OPTICAL_THEME.layout.pressScale : 1 }],
                     },
                   ]}
                   accessibilityRole="button"
@@ -1426,7 +1418,7 @@ export const BookingFormScreen: React.FC = () => {
                 )}
               </Pressable>
             </View>
-          </View>
+          </OpticalCard>
         </ScrollView>
 
         {/* Dropdown Modal matching lines 581-599 */}
@@ -1567,17 +1559,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 672,
     alignSelf: 'center',
-    borderRadius: 32,
-    borderWidth: 1.5,
+    borderRadius: OPTICAL_THEME.layout.cardRadius,
     paddingHorizontal: 20,
     paddingVertical: 24,
     marginHorizontal: 16,
     marginTop: 8,
-    shadowColor: '#1C1917',
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.08,
-    shadowRadius: 36,
-    elevation: 4,
   },
   stepSection: {
     gap: 16,

@@ -2,6 +2,8 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Crown, ArrowLeft } from 'lucide-react-native';
 import { colors } from '../../theme/colors';
+import { OPTICAL_THEME } from '../../theme/opticalSurfaceTokens';
+import { OpticalCard } from '../common/OpticalCard';
 
 export interface BookingStepIndicatorProps {
   currentStep: number; // 1, 2, 3
@@ -34,15 +36,12 @@ export const BookingStepIndicator: React.FC<BookingStepIndicatorProps> = ({
 
   return (
     <View style={styles.headerContainer}>
-      {/* Top Glass Card matching lines 175-193 */}
-      <View
-        style={[
-          styles.headerCard,
-          {
-            backgroundColor: isDark ? 'rgba(30, 28, 26, 0.78)' : 'rgba(255, 255, 255, 0.78)',
-            borderColor: isDark ? 'rgba(214, 174, 107, 0.20)' : 'rgba(255, 255, 255, 0.95)',
-          },
-        ]}
+      {/* Top Zero-Blur Optical Header Card */}
+      <OpticalCard
+        isDark={isDark}
+        radius={OPTICAL_THEME.layout.cardRadius}
+        padding={0}
+        style={styles.headerCard}
       >
         <View style={styles.brandRow}>
           {onBack && (
@@ -51,9 +50,9 @@ export const BookingStepIndicator: React.FC<BookingStepIndicatorProps> = ({
               style={({ pressed }) => [
                 styles.backBtn,
                 {
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)',
-                  borderColor: isDark ? 'rgba(214, 174, 107, 0.20)' : 'rgba(198, 151, 73, 0.25)',
-                  transform: [{ scale: pressed ? 0.92 : 1 }],
+                  backgroundColor: t.controlSurface,
+                  borderColor: t.controlBorder,
+                  transform: [{ scale: pressed ? OPTICAL_THEME.layout.pressScale : 1 }],
                 },
               ]}
               accessibilityRole="button"
@@ -86,7 +85,7 @@ export const BookingStepIndicator: React.FC<BookingStepIndicatorProps> = ({
             </Text>
           </View>
         )}
-      </View>
+      </OpticalCard>
 
       {/* 3-Bar Segmented Progress Indicator matching lines 195-206 */}
       {!isEdit && (
@@ -112,7 +111,7 @@ export const BookingStepIndicator: React.FC<BookingStepIndicatorProps> = ({
                         backgroundColor: isActive
                           ? '#C69749'
                           : isDark
-                          ? 'rgba(255, 255, 255, 0.14)'
+                          ? OPTICAL_THEME.surface.dark.controlBg
                           : 'rgba(214, 211, 209, 0.65)',
                       },
                     ]}
@@ -164,29 +163,23 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   headerCard: {
-    borderRadius: 16,
-    borderWidth: 1,
+    borderRadius: OPTICAL_THEME.layout.cardRadius,
     paddingHorizontal: 16,
     paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    shadowColor: '#1C1917',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     flex: 1,
   },
   backBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
