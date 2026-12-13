@@ -186,8 +186,8 @@ export const StaffCredentialsSuccessModal: React.FC<
             styles.modalContent,
             glassStyles.getCardStyle(isDark),
             {
-              backgroundColor: isDark ? '#141414' : '#FFFFFF',
-              borderColor: isDark ? colors.gold[500] : colors.gold[600],
+              backgroundColor: isDark ? colors.dark.modalSurface : colors.light.modalSurface,
+              borderColor: isDark ? colors.dark.controlBorder : colors.light.controlBorder,
               transform: [
                 { translateY: sheetTranslateY },
                 { scale: sheetScale },

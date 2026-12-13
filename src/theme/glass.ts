@@ -1,52 +1,90 @@
-import { StyleSheet, ViewStyle, TextStyle } from 'react-native';
-import { colors, ThemeMode } from './colors';
+import { ViewStyle, TextStyle } from 'react-native';
+import { getThemeColors, getSemanticTone, SemanticVariant } from './colors';
+import { radius } from './radius';
+import { getCardShadow, getSubcardShadow, getModalShadow } from './shadows';
 
 export const glassStyles = {
-  // Border Radii adhering to Apple Human Interface Guidelines
-  radius: {
-    xs: 8,
-    sm: 12,
-    md: 16,
-    lg: 20,
-    xl: 24,
-    xxl: 26,
-    full: 9999,
+  // Border Radii adhering to the centralized radius system
+  radius,
+
+  // Tier 1: Primary Glassmorphic Card Style
+  getCardStyle: (isDark: boolean): ViewStyle => {
+    const t = getThemeColors(isDark);
+    return {
+      backgroundColor: t.card,
+      borderColor: t.cardBorder,
+      borderWidth: 1,
+      borderRadius: radius.xl,
+      ...getCardShadow(isDark),
+    };
   },
 
-  // Generates glassmorphic card style for given mode
-  getCardStyle: (isDark: boolean): ViewStyle => ({
-    backgroundColor: isDark ? colors.dark.card : colors.light.card,
-    borderColor: isDark ? colors.dark.cardBorder : colors.light.cardBorder,
-    borderWidth: 1,
-    borderRadius: 24,
-    shadowColor: isDark ? '#000000' : '#1C1917',
-    shadowOffset: { width: 0, height: isDark ? 16 : 8 },
-    shadowOpacity: isDark ? 0.45 : 0.05,
-    shadowRadius: isDark ? 24 : 16,
-    elevation: isDark ? 6 : 2,
-  }),
-
-  // Generates input style for given mode
-  getInputStyle: (isDark: boolean): TextStyle => ({
-    backgroundColor: isDark ? colors.dark.input : colors.light.input,
-    borderColor: isDark ? colors.dark.inputBorder : colors.light.inputBorder,
-    borderWidth: 1,
-    borderRadius: 16,
-    color: isDark ? colors.dark.text : colors.light.text,
-  }),
-
-  // Generates pill / badge background
-  getPillStyle: (isDark: boolean, colorType: 'gold' | 'success' | 'danger' | 'warning' = 'gold'): ViewStyle => {
-    let bg = isDark ? colors.dark.accentBg : colors.light.accentBg;
-    if (colorType === 'success') bg = isDark ? colors.status.success.bgDark : colors.status.success.bgLight;
-    if (colorType === 'danger') bg = isDark ? colors.status.danger.bgDark : colors.status.danger.bgLight;
-    if (colorType === 'warning') bg = isDark ? colors.status.warning.bgDark : colors.status.warning.bgLight;
+  // Tier 2: Subcard / Nested Surface Style
+  getSubcardStyle: (isDark: boolean): ViewStyle => {
+    const t = getThemeColors(isDark);
     return {
-      backgroundColor: bg,
-      borderRadius: 9999,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
+      backgroundColor: t.subcard,
+      borderColor: t.subcardBorder,
+      borderWidth: 1,
+      borderRadius: radius.lg,
+      ...getSubcardShadow(isDark),
+    };
+  },
+
+  // Tier 3: Elevated Interactive Control Surface
+  getControlStyle: (isDark: boolean): ViewStyle => {
+    const t = getThemeColors(isDark);
+    return {
+      backgroundColor: t.controlSurface,
+      borderColor: t.controlBorder,
+      borderWidth: 1,
+      borderRadius: radius.md,
+    };
+  },
+
+  // Tier 4: Modal / Sheet Surface
+  getModalStyle: (isDark: boolean): ViewStyle => {
+    const t = getThemeColors(isDark);
+    return {
+      backgroundColor: t.modalSurface,
+      borderColor: t.controlBorder,
+      borderWidth: 1,
+      borderRadius: radius.sheet,
+      ...getModalShadow(isDark),
+    };
+  },
+
+  // Input style for given mode
+  getInputStyle: (isDark: boolean): TextStyle => {
+    const t = getThemeColors(isDark);
+    return {
+      backgroundColor: t.input,
+      borderColor: t.inputBorder,
+      borderWidth: 1.5,
+      borderRadius: radius.md,
+      color: t.text,
+    };
+  },
+
+  // Pill / badge background
+  getPillStyle: (
+    isDark: boolean,
+    colorType: 'gold' | 'success' | 'danger' | 'warning' | 'info' | 'neutral' = 'gold'
+  ): ViewStyle => {
+    const variantMap: Record<string, SemanticVariant> = {
+      gold: 'gold',
+      success: 'emerald',
+      danger: 'rose',
+      warning: 'amber',
+      info: 'info',
+      neutral: 'neutral',
+    };
+    const tone = getSemanticTone(isDark, variantMap[colorType] || 'gold');
+    return {
+      backgroundColor: tone.bg,
+      borderRadius: radius.full,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
     };
   },
 };
-

@@ -1,19 +1,24 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Calendar,
   FileText,
   CreditCard,
   Phone,
   Clock,
-  Sparkles,
   ChevronRight,
   AlertCircle,
 } from 'lucide-react-native';
 import { KhatabookDueItem } from '../../types/khatabook';
-import { colors } from '../../theme/colors';
-import { glassStyles } from '../../theme/glass';
+import { colors, getThemeColors } from '../../theme/colors';
+import { spacing, layout } from '../../theme/spacing';
+import { radius } from '../../theme/radius';
+import { typography } from '../../theme/typography';
+import { getGoldGlowShadow } from '../../theme/shadows';
 import { formatCurrency } from '../../utils/dateUtils';
+import { AppCard } from '../common/AppCard';
+import { StatusBadge } from '../common/StatusBadge';
 import { RollingNumberTicker } from '../dashboard/RollingNumberTicker';
 
 interface KhatabookCardProps {
@@ -33,7 +38,7 @@ export const KhatabookCard: React.FC<KhatabookCardProps> = ({
   onPressWhatsApp,
   onPressRecordPayment,
 }) => {
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const isOverdue = item.payment_status === 'overdue';
   const hasPromisedDate = Boolean(item.latest_promised_pay_by_date);
@@ -51,80 +56,54 @@ export const KhatabookCard: React.FC<KhatabookCardProps> = ({
     year: 'numeric',
   });
 
+  const dueColor = isOverdue ? t.roseText : t.amberText;
+
   return (
-    <View
-      style={[
-        styles.card,
-        glassStyles.getCardStyle(isDark),
-        {
-          borderColor: isOverdue
-            ? isDark
-              ? 'rgba(239, 68, 68, 0.40)'
-              : 'rgba(220, 38, 38, 0.35)'
-            : isDark
-            ? 'rgba(214, 174, 107, 0.30)'
-            : 'rgba(198, 151, 73, 0.25)',
-        },
-      ]}
+    <AppCard
+      variant="glass"
+      padding="md"
+      accent={isOverdue ? 'rose' : undefined}
+      isDark={isDark}
+      style={styles.card}
     >
-      {/* Tappable Card Body (Navigates to Booking Details) with Tactile Feedback */}
       <Pressable
         onPress={onPressCard}
         accessibilityRole="button"
         accessibilityLabel={`Booking ${item.bill_number} for ${item.customer_name}. Due amount: ${formatCurrency(item.pending_balance, currencySymbol)}`}
         style={({ pressed }) => [
           styles.cardClickableBody,
-          {
-            transform: [{ scale: pressed ? 0.98 : 1 }],
-          },
+          pressed ? { transform: [{ scale: 0.985 }] } : null,
         ]}
       >
         {/* Top Header Row: Status Badge & Bill Number */}
         <View style={styles.headerRow}>
           <View style={styles.badgeRow}>
             {isOverdue ? (
-              <View style={[styles.statusBadge, { backgroundColor: '#EF4444' }]}>
-                <AlertCircle size={11} color="#FFFFFF" />
-                <Text style={styles.statusBadgeText}>OVERDUE</Text>
-              </View>
+              <StatusBadge
+                label="OVERDUE"
+                variant="rose"
+                size="sm"
+                dot
+                icon={<AlertCircle size={11} color={t.roseText} />}
+                isDark={isDark}
+              />
             ) : (
-              <View
-                style={[
-                  styles.statusBadge,
-                  {
-                    backgroundColor: isDark
-                      ? 'rgba(245, 158, 11, 0.25)'
-                      : 'rgba(245, 158, 11, 0.20)',
-                  },
-                ]}
-              >
-                <Clock size={11} color="#D97706" />
-                <Text style={[styles.statusBadgeText, { color: '#D97706' }]}>
-                  UPCOMING
-                </Text>
-              </View>
+              <StatusBadge
+                label="UPCOMING"
+                variant="amber"
+                size="sm"
+                icon={<Clock size={11} color={t.amberText} />}
+                isDark={isDark}
+              />
             )}
 
             {hasPromisedDate && (
-              <View
-                style={[
-                  styles.statusBadge,
-                  {
-                    backgroundColor: isDark
-                      ? 'rgba(59, 130, 246, 0.25)'
-                      : 'rgba(59, 130, 246, 0.18)',
-                  },
-                ]}
-              >
-                <Text style={[styles.statusBadgeText, { color: '#3B82F6' }]}>
-                  CREDIT
-                </Text>
-              </View>
+              <StatusBadge label="CREDIT" variant="info" size="sm" isDark={isDark} />
             )}
           </View>
 
           <View style={styles.billBox}>
-            <Text style={[styles.billText, { color: t.textMuted }]}>
+            <Text style={[typography.caption, { color: t.textMuted }]}>
               {item.bill_number}
             </Text>
             <ChevronRight size={14} color={t.textMuted} />
@@ -133,13 +112,13 @@ export const KhatabookCard: React.FC<KhatabookCardProps> = ({
 
         {/* Customer Info */}
         <View style={styles.customerRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.customerName, { color: t.text }]}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={[typography.cardTitle, styles.customerName, { color: t.text }]}>
               {item.customer_name}
             </Text>
             <View style={styles.phoneRow}>
               <Phone size={12} color={t.textMuted} />
-              <Text style={[styles.customerPhone, { color: t.textMuted }]}>
+              <Text style={[typography.subtitle, { color: t.textMuted, fontVariant: ['tabular-nums'] }]}>
                 +91 {item.customer_mobile}
               </Text>
             </View>
@@ -147,20 +126,12 @@ export const KhatabookCard: React.FC<KhatabookCardProps> = ({
 
           <View style={styles.eventInfoCol}>
             <View style={styles.eventDateRow}>
-              <Calendar
-                size={13}
-                color={isDark ? colors.gold[400] : colors.gold[600]}
-              />
-              <Text
-                style={[
-                  styles.eventDateText,
-                  { color: isDark ? colors.gold[400] : colors.gold[600] },
-                ]}
-              >
+              <Calendar size={13} color={t.goldText} />
+              <Text style={[typography.caption, { color: t.goldText, fontWeight: '700' }]}>
                 {formattedDate}
               </Text>
             </View>
-            <Text style={[styles.eventTypeSlot, { color: t.textMuted }]}>
+            <Text style={[typography.micro, { color: t.textMuted }]}>
               {item.event_type} • {slotLabel}
             </Text>
           </View>
@@ -171,90 +142,64 @@ export const KhatabookCard: React.FC<KhatabookCardProps> = ({
           style={[
             styles.financialBox,
             {
-              backgroundColor: isDark
-                ? 'rgba(255, 255, 255, 0.04)'
-                : 'rgba(0, 0, 0, 0.03)',
-              borderColor: isDark
-                ? 'rgba(255, 255, 255, 0.08)'
-                : 'rgba(0, 0, 0, 0.06)',
+              backgroundColor: t.subcard,
+              borderColor: t.subcardBorder,
             },
           ]}
         >
           <View style={styles.finCol}>
-            <Text style={[styles.finLabel, { color: t.textMuted }]}>
-              Total Contract
-            </Text>
-            <Text style={[styles.finValue, { color: t.text }]}>
+            <Text style={[typography.micro, { color: t.textMuted }]}>Contract</Text>
+            <Text style={[typography.body, styles.finValue, { color: t.text }]}>
               {formatCurrency(item.total_contract_amount, currencySymbol)}
             </Text>
           </View>
 
           <View style={styles.finCol}>
-            <Text style={[styles.finLabel, { color: t.textMuted }]}>Paid</Text>
-            <Text style={[styles.finValue, { color: '#10B981' }]}>
+            <Text style={[typography.micro, { color: t.textMuted }]}>Paid</Text>
+            <Text style={[typography.body, styles.finValue, { color: t.emeraldText }]}>
               {formatCurrency(item.total_paid, currencySymbol)}
             </Text>
           </View>
 
           <View style={styles.finColRight}>
-            <Text
-              style={[
-                styles.finLabel,
-                { color: isOverdue ? '#EF4444' : '#D97706', fontWeight: '800' },
-              ]}
-            >
-              DUE BALANCE
-            </Text>
+            <Text style={[typography.micro, { color: dueColor }]}>DUE BALANCE</Text>
             <RollingNumberTicker
               targetValue={item.pending_balance}
               isCurrency
               prefix={currencySymbol}
               duration={480}
-              style={[
-                styles.dueValue,
-                { color: isOverdue ? '#EF4444' : '#D97706' },
-              ]}
+              style={[typography.kpiValueCompact, { color: dueColor }]}
             />
           </View>
         </View>
 
-        {/* Promised Pay By Date Notice if set */}
         {hasPromisedDate && (
           <View style={styles.promisedNoticeRow}>
-            <Clock size={12} color="#3B82F6" />
-            <Text style={styles.promisedNoticeText}>
+            <Clock size={12} color={t.infoText} />
+            <Text style={[typography.caption, { color: t.infoText }]}>
               Promised Pay-by: {item.latest_promised_pay_by_date}
             </Text>
           </View>
         )}
       </Pressable>
 
-      {/* Action Buttons Row (Sibling to Card Body: prevents invalid nested button HTML on Web) */}
+      {/* Action Buttons Row */}
       <View style={styles.actionsRow}>
         <Pressable
           onPress={onPressWhatsApp}
           style={({ pressed }) => [
             styles.whatsAppBtn,
             {
-              backgroundColor: isDark
-                ? 'rgba(214, 174, 107, 0.14)'
-                : 'rgba(198, 151, 73, 0.12)',
-              borderColor: isDark
-                ? 'rgba(214, 174, 107, 0.38)'
-                : 'rgba(198, 151, 73, 0.40)',
-              transform: [{ scale: pressed ? 0.95 : 1 }],
+              backgroundColor: t.goldPillBg,
+              borderColor: t.controlBorder,
+              transform: [{ scale: pressed ? 0.965 : 1 }],
             },
           ]}
           accessibilityRole="button"
           accessibilityLabel="Share PDF bill"
         >
-          <FileText size={15} color={isDark ? colors.gold[400] : colors.gold[700]} />
-          <Text
-            style={[
-              styles.whatsAppBtnText,
-              { color: isDark ? colors.gold[400] : colors.gold[700] },
-            ]}
-          >
+          <FileText size={15} color={t.goldText} />
+          <Text style={[typography.buttonCompact, { color: t.goldText }]}>
             Share PDF Bill
           </Text>
         </Pressable>
@@ -262,33 +207,37 @@ export const KhatabookCard: React.FC<KhatabookCardProps> = ({
         <Pressable
           onPress={onPressRecordPayment}
           style={({ pressed }) => [
-            styles.recordPaymentBtn,
-            {
-              backgroundColor: isDark ? colors.gold[500] : colors.gold[600],
-              transform: [{ scale: pressed ? 0.95 : 1 }],
-            },
+            styles.recordPaymentBtnWrap,
+            getGoldGlowShadow(),
+            pressed ? { transform: [{ scale: 0.965 }] } : null,
           ]}
           accessibilityRole="button"
           accessibilityLabel="Record payment installment"
         >
-          <CreditCard size={15} color="#FFFFFF" />
-          <Text style={styles.recordPaymentBtnText}>Record Payment</Text>
+          <LinearGradient
+            colors={isDark ? colors.goldGradientDark : colors.goldGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.recordPaymentBtn}
+          >
+            <CreditCard size={15} color={colors.onGold} />
+            <Text style={[typography.buttonCompact, { color: colors.onGold }]}>
+              Record Payment
+            </Text>
+          </LinearGradient>
         </Pressable>
       </View>
-    </View>
+    </AppCard>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
-    borderWidth: 1.5,
-    padding: 16,
-    gap: 12,
-    marginBottom: 12,
+    gap: spacing.md,
+    marginBottom: spacing.md,
   },
   cardClickableBody: {
-    gap: 12,
+    gap: spacing.md,
   },
   headerRow: {
     flexDirection: 'row',
@@ -298,52 +247,27 @@ const styles = StyleSheet.create({
   badgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-  },
-  statusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingVertical: 3,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-  },
-  statusBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    gap: spacing.xs,
   },
   billBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
   },
-  billText: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
   customerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: 10,
+    gap: spacing.sm + 2,
   },
   customerName: {
-    fontSize: 16,
-    fontWeight: '800',
-    letterSpacing: -0.3,
+    fontSize: 15,
   },
   phoneRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: spacing.xxs,
     marginTop: 2,
-  },
-  customerPhone: {
-    fontSize: 12,
-    fontWeight: '600',
   },
   eventInfoCol: {
     alignItems: 'flex-end',
@@ -352,23 +276,15 @@ const styles = StyleSheet.create({
   eventDateRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-  },
-  eventDateText: {
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  eventTypeSlot: {
-    fontSize: 11,
-    marginTop: 1,
+    gap: spacing.xxs,
   },
   financialBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 14,
+    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
     borderWidth: 1,
   },
   finCol: {
@@ -378,34 +294,19 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     gap: 2,
   },
-  finLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-  },
   finValue: {
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  dueValue: {
-    fontSize: 17,
-    fontWeight: '900',
-    letterSpacing: -0.3,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
   promisedNoticeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 4,
-  },
-  promisedNoticeText: {
-    color: '#3B82F6',
-    fontSize: 11,
-    fontWeight: '700',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.xxs,
   },
   actionsRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: spacing.sm + 2,
     marginTop: 2,
   },
   whatsAppBtn: {
@@ -413,28 +314,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    minHeight: 46,
+    gap: spacing.xs,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    minHeight: layout.touchTargetMin,
   },
-  whatsAppBtnText: {
-    color: '#25D366',
-    fontSize: 13,
-    fontWeight: '800',
+  recordPaymentBtnWrap: {
+    flex: 1.2,
+    borderRadius: radius.sm,
+    overflow: 'hidden',
   },
   recordPaymentBtn: {
-    flex: 1.2,
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    borderRadius: 14,
-    minHeight: 46,
-  },
-  recordPaymentBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '800',
+    gap: spacing.xs,
+    minHeight: layout.touchTargetMin,
   },
 });

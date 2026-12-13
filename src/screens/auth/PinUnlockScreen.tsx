@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Lock, LogOut, Sparkles, Building2 } from 'lucide-react-native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
 import { glassStyles } from '../../theme/glass';
 import {
   PinDots,
@@ -19,6 +19,8 @@ import {
   RoleBadge,
   LogoutConfirmationModal,
   ExitAppModal,
+  ScreenBackground,
+  IconContainer,
 } from '../../components';
 import { useBackOverlay } from '../../hooks/useBackOverlay';
 import { backDispatcher } from '../../navigation/backDispatcher';
@@ -26,7 +28,7 @@ import { backDispatcher } from '../../navigation/backDispatcher';
 export const PinUnlockScreen: React.FC = () => {
   const { theme, user, hall, verifyPin, logout } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const [pin, setPin] = useState('');
   const [hasError, setHasError] = useState(false);
@@ -102,31 +104,20 @@ export const PinUnlockScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: t.background }]}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
-        {/* User Card Header */}
-        <View style={styles.header}>
-          <View
-            style={[
-              styles.iconCircle,
-              {
-                backgroundColor: isDark
-                  ? 'rgba(229, 184, 66, 0.15)'
-                  : 'rgba(198, 151, 73, 0.18)',
-                borderColor: isDark
-                  ? 'rgba(229, 184, 66, 0.3)'
-                  : 'rgba(198, 151, 73, 0.35)',
-              },
-            ]}
-          >
-            <Lock size={26} color={isDark ? colors.gold[400] : colors.gold[600]} />
-          </View>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          bounces={false}
+        >
+          {/* User Card Header */}
+          <View style={styles.header}>
+            <IconContainer variant="gold" size="lg" isDark={isDark} style={{ marginBottom: 14 }}>
+              <Lock size={24} color={t.goldText} />
+            </IconContainer>
 
           <Text
             style={[
@@ -235,7 +226,8 @@ export const PinUnlockScreen: React.FC = () => {
         onClose={() => setShowExitModal(false)}
         isDark={isDark}
       />
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 };
 

@@ -1,8 +1,13 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Plus, ArrowRight } from 'lucide-react-native';
 import { BookingSlot } from '../../types/calendar';
+import { colors, getThemeColors } from '../../theme/colors';
+import { spacing } from '../../theme/spacing';
+import { radius } from '../../theme/radius';
+import { typography } from '../../theme/typography';
+import { getGoldGlowShadow } from '../../theme/shadows';
 
 interface FreeSlotPlusCardProps {
   slot: BookingSlot;
@@ -20,17 +25,12 @@ export const FreeSlotPlusCard: React.FC<FreeSlotPlusCardProps> = ({
   isElapsed = false,
   onPress,
 }) => {
+  const t = getThemeColors(isDark);
   const slotLabels = {
     full_day: 'Full Day',
     morning: 'Morning Slot',
     evening: 'Evening Slot',
   }[slot];
-
-  const goldPrimary = isDark ? '#D6AE6B' : '#B07E34';
-  const subtitleColor = isDark ? 'rgba(245, 245, 244, 0.55)' : 'rgba(28, 25, 23, 0.55)';
-
-  const elapsedTitleColor = isDark ? 'rgba(245, 245, 244, 0.52)' : 'rgba(28, 25, 23, 0.52)';
-  const elapsedSubColor = isDark ? 'rgba(245, 245, 244, 0.35)' : 'rgba(28, 25, 23, 0.38)';
 
   return (
     <Pressable
@@ -39,24 +39,12 @@ export const FreeSlotPlusCard: React.FC<FreeSlotPlusCardProps> = ({
         styles.container,
         isElapsed
           ? {
-              backgroundColor: isDark
-                ? 'rgba(35, 33, 30, 0.30)'
-                : Platform.OS === 'web'
-                  ? 'rgba(245, 245, 244, 0.38)'
-                  : '#F5F5F4',
-              borderColor: isDark
-                ? 'rgba(255, 255, 255, 0.12)'
-                : 'rgba(0, 0, 0, 0.10)',
+              backgroundColor: t.readonlySurface,
+              borderColor: t.subtleBorder,
             }
           : {
-              backgroundColor: isDark
-                ? 'rgba(35, 33, 30, 0.45)'
-                : Platform.OS === 'web'
-                  ? 'rgba(255, 255, 255, 0.42)'
-                  : '#FFFFFF',
-              borderColor: isDark
-                ? 'rgba(214, 174, 107, 0.35)'
-                : 'rgba(198, 151, 73, 0.40)',
+              backgroundColor: t.subcard,
+              borderColor: t.freeSlotBorder,
             },
         { transform: [{ scale: pressed ? (isElapsed ? 0.985 : 0.965) : 1 }] },
       ]}
@@ -67,12 +55,11 @@ export const FreeSlotPlusCard: React.FC<FreeSlotPlusCardProps> = ({
           : `Available ${slotLabels} on ${dateStr}. Tap to place a booking.`
       }
     >
-      {/* Left: Text Block (Title & Subtitle with full breathing room) */}
       <View style={styles.textContainer}>
         <Text
           style={[
-            styles.slotTitle,
-            { color: isElapsed ? elapsedTitleColor : goldPrimary },
+            typography.cardTitle,
+            { color: isElapsed ? t.textMuted : t.goldText },
           ]}
           numberOfLines={1}
         >
@@ -80,8 +67,8 @@ export const FreeSlotPlusCard: React.FC<FreeSlotPlusCardProps> = ({
         </Text>
         <Text
           style={[
-            styles.slotSubtitle,
-            { color: isElapsed ? elapsedSubColor : subtitleColor },
+            typography.caption,
+            { color: isElapsed ? t.textSubtle : t.textSecondary, marginTop: 2, fontWeight: '500' },
           ]}
           numberOfLines={1}
         >
@@ -89,32 +76,18 @@ export const FreeSlotPlusCard: React.FC<FreeSlotPlusCardProps> = ({
         </Text>
       </View>
 
-      {/* Right: Single Circular Action Button */}
       {isElapsed ? (
-        <View
-          style={[
-            styles.elapsedButtonCircle,
-            {
-              backgroundColor: isDark
-                ? 'rgba(255, 255, 255, 0.08)'
-                : 'rgba(0, 0, 0, 0.06)',
-            },
-          ]}
-        >
-          <ArrowRight
-            size={14}
-            color={isDark ? 'rgba(245, 245, 244, 0.50)' : 'rgba(28, 25, 23, 0.50)'}
-            strokeWidth={2.2}
-          />
+        <View style={[styles.circleBtn, { backgroundColor: t.neutralPillBg }]}>
+          <ArrowRight size={14} color={t.textMuted} strokeWidth={2.2} />
         </View>
       ) : (
         <LinearGradient
-          colors={['#D6AE6B', '#B8863B']}
+          colors={isDark ? colors.goldGradientDark : colors.goldGradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={styles.plusButtonCircle}
+          style={[styles.circleBtn, getGoldGlowShadow()]}
         >
-          <Plus size={15} color="#FFFFFF" strokeWidth={2.8} />
+          <Plus size={15} color={colors.onGold} strokeWidth={2.8} />
         </LinearGradient>
       )}
     </Pressable>
@@ -125,51 +98,26 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     minHeight: 84,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.base,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
-    marginBottom: 8,
+    gap: spacing.md,
+    marginBottom: spacing.sm,
   },
   textContainer: {
     flex: 1,
     minWidth: 0,
     justifyContent: 'center',
   },
-  slotTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-    backgroundColor: 'transparent',
-  },
-  slotSubtitle: {
-    fontSize: 11,
-    fontWeight: '400',
-    marginTop: 2,
-    backgroundColor: 'transparent',
-  },
-  plusButtonCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    shadowColor: '#B8863B',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.35,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  elapsedButtonCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+  circleBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

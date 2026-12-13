@@ -221,10 +221,8 @@ export const DateRangeSelector: React.FC<DateRangeSelectorProps> = ({
             style={[
               styles.modalCard,
               {
-                backgroundColor: isDark ? '#18171B' : '#FFFFFF',
-                borderColor: isDark
-                  ? 'rgba(255, 255, 255, 0.12)'
-                  : 'rgba(198, 151, 73, 0.25)',
+                backgroundColor: isDark ? colors.dark.modalSurface : colors.light.modalSurface,
+                borderColor: isDark ? colors.dark.controlBorder : colors.light.controlBorder,
                 transform: [
                   { translateY: sheetTranslateY },
                   { scale: sheetScale },

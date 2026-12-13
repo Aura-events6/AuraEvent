@@ -35,7 +35,8 @@ import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
+import { ScreenBackground, StatusBadge } from '../../components/common';
 import { glassStyles } from '../../theme/glass';
 import { fetchBookingDetails } from '../../services/bookingService';
 import { BookingDetailsData, BookingPaymentRecord } from '../../types/booking';
@@ -58,7 +59,7 @@ export const BookingDetailsScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const { hall, user, theme, logout } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const bookingId = route.params?.bookingId;
   const [booking, setBooking] = useState<BookingDetailsData | null>(null);
@@ -179,12 +180,14 @@ export const BookingDetailsScreen: React.FC = () => {
 
   if (loading || !booking) {
     return (
-      <View style={[styles.centerBox, { backgroundColor: t.background }]}>
-        <ActivityIndicator size="large" color={colors.gold[500]} />
-        <Text style={[styles.loadingText, { color: t.textMuted }]}>
-          Loading contract details...
-        </Text>
-      </View>
+      <ScreenBackground isDark={isDark}>
+        <View style={styles.centerBox}>
+          <ActivityIndicator size="large" color={colors.gold[500]} />
+          <Text style={[styles.loadingText, { color: t.textMuted }]}>
+            Loading contract details...
+          </Text>
+        </View>
+      </ScreenBackground>
     );
   }
 
@@ -195,13 +198,9 @@ export const BookingDetailsScreen: React.FC = () => {
     isSlotElapsed(booking.end_date || booking.start_date, booking.slot);
 
   return (
-    <SafeAreaView
-      style={[
-        styles.safeArea,
-        { backgroundColor: isDark ? colors.dark.background : colors.light.background },
-      ]}
-    >
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       {/* Header */}
       <View
@@ -972,7 +971,8 @@ export const BookingDetailsScreen: React.FC = () => {
           }}
         />
       )}
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 };
 

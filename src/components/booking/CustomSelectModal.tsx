@@ -100,10 +100,8 @@ export const CustomSelectModal: React.FC<CustomSelectModalProps> = ({
                 styles.modalCard,
                 {
                   transform: [{ scale: scaleAnim }, { translateY: translateYAnim }],
-                  backgroundColor: isDark ? '#1C1A17' : '#FFFFFF',
-                  borderColor: isDark
-                    ? 'rgba(214, 174, 107, 0.35)'
-                    : 'rgba(214, 174, 107, 0.40)',
+                  backgroundColor: isDark ? colors.dark.modalSurface : colors.light.modalSurface,
+                  borderColor: isDark ? colors.dark.controlBorder : colors.light.controlBorder,
                 },
               ]}
             >
@@ -112,10 +110,8 @@ export const CustomSelectModal: React.FC<CustomSelectModalProps> = ({
                 style={[
                   styles.header,
                   {
-                    borderBottomColor: isDark
-                      ? 'rgba(214, 174, 107, 0.15)'
-                      : 'rgba(214, 174, 107, 0.18)',
-                    backgroundColor: isDark ? '#23201C' : '#FBF9F5',
+                    borderBottomColor: isDark ? colors.dark.divider : colors.light.divider,
+                    backgroundColor: isDark ? colors.dark.modalHeaderSurface : colors.light.modalHeaderSurface,
                   },
                 ]}
               >

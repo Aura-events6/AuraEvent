@@ -1,16 +1,22 @@
 import React from 'react';
 import {
-  TouchableOpacity,
+  Pressable,
   Text,
   ActivityIndicator,
   StyleSheet,
   ViewStyle,
   TextStyle,
+  StyleProp,
   Platform,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useAuth } from '../context/AuthContext';
-import { colors } from '../theme/colors';
+import { getThemeColors } from '../theme/colors';
+import { glassStyles } from '../theme/glass';
+import { radius } from '../theme/radius';
+import { spacing, layout } from '../theme/spacing';
+import { typography } from '../theme/typography';
+import { getSubcardShadow } from '../theme/shadows';
 
 interface SecondaryButtonProps {
   title: string;
@@ -18,8 +24,8 @@ interface SecondaryButtonProps {
   loading?: boolean;
   disabled?: boolean;
   icon?: React.ReactNode;
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
 }
 
 export const SecondaryButton: React.FC<SecondaryButtonProps> = ({
@@ -33,6 +39,7 @@ export const SecondaryButton: React.FC<SecondaryButtonProps> = ({
 }) => {
   const { theme } = useAuth();
   const isDark = theme === 'dark';
+  const t = getThemeColors(isDark);
 
   const handlePress = () => {
     if (disabled || loading) return;
@@ -46,41 +53,31 @@ export const SecondaryButton: React.FC<SecondaryButtonProps> = ({
     onPress();
   };
 
-  const dynamicButtonStyles: ViewStyle = isDark
-    ? {
-        backgroundColor: 'rgba(255, 255, 255, 0.08)',
-        borderColor: 'rgba(255, 255, 255, 0.16)',
-      }
-    : {
-        backgroundColor: '#FFFFFF',
-        borderColor: 'rgba(198, 151, 73, 0.45)',
-        shadowColor: '#1C1917',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.06,
-        shadowRadius: 3,
-        elevation: 1,
-      };
-
-  const dynamicTextColor = isDark ? '#F4F4F5' : '#1C1917';
-  const spinnerColor = isDark ? '#D4D4D8' : '#44403C';
-
   return (
-    <TouchableOpacity
-      activeOpacity={0.75}
+    <Pressable
       onPress={handlePress}
       disabled={disabled || loading}
-      style={[styles.button, dynamicButtonStyles, disabled && styles.disabled, style]}
       accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
+      style={({ pressed }) => [
+        styles.button,
+        glassStyles.getControlStyle(isDark),
+        getSubcardShadow(isDark),
+        disabled && styles.disabled,
+        pressed && !disabled && !loading ? { transform: [{ scale: 0.965 }] } : null,
+        style,
+      ]}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={spinnerColor} />
+        <ActivityIndicator size="small" color={t.textSecondary} />
       ) : (
         <>
           {Boolean(icon) && icon}
           <Text
             style={[
-              styles.text,
-              { color: dynamicTextColor },
+              typography.buttonPrimary,
+              { color: t.text },
               textStyle,
               Boolean(icon) && styles.textWithIcon,
             ]}
@@ -89,29 +86,23 @@ export const SecondaryButton: React.FC<SecondaryButtonProps> = ({
           </Text>
         </>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 52,
-    borderRadius: 14,
-    borderWidth: 1.2,
+    minHeight: layout.touchTargetMin + 4,
+    borderRadius: radius.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 18,
-    paddingVertical: 14,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.base,
     width: '100%',
   },
-  text: {
-    fontSize: 15,
-    fontWeight: '700',
-    letterSpacing: 0.2,
-  },
   textWithIcon: {
-    marginLeft: 8,
+    marginLeft: spacing.sm,
   },
   disabled: {
     opacity: 0.45,

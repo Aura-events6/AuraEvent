@@ -4,17 +4,20 @@ import {
   Animated,
   StyleSheet,
   ViewStyle,
+  StyleProp,
   Platform,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { colors } from '../theme/colors';
+import { colors, getThemeColors } from '../theme/colors';
 import { motionTokens } from '../theme/motion';
+import { radius } from '../theme/radius';
+import { useAuth } from '../context/AuthContext';
 
 interface GoldSwitchProps {
   value: boolean;
   onValueChange: (val: boolean) => void;
   disabled?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 export const GoldSwitch: React.FC<GoldSwitchProps> = ({
@@ -23,14 +26,17 @@ export const GoldSwitch: React.FC<GoldSwitchProps> = ({
   disabled = false,
   style,
 }) => {
-  // 0 = false (left), 1 = true (right)
+  const { theme } = useAuth();
+  const isDark = theme === 'dark';
+  const t = getThemeColors(isDark);
+
   const animValue = useRef(new Animated.Value(value ? 1 : 0)).current;
 
   useEffect(() => {
     Animated.spring(animValue, {
       toValue: value ? 1 : 0,
       ...motionTokens.springOvershoot,
-      useNativeDriver: false, // needed for backgroundColor interpolation
+      useNativeDriver: false,
     }).start();
   }, [value, animValue]);
 
@@ -53,7 +59,7 @@ export const GoldSwitch: React.FC<GoldSwitchProps> = ({
 
   const backgroundColor = animValue.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(120, 113, 108, 0.35)', '#C69749'],
+    outputRange: [t.switchTrackOff, colors.gold[500]],
   });
 
   return (
@@ -88,7 +94,7 @@ const styles = StyleSheet.create({
   track: {
     width: 44,
     height: 26,
-    borderRadius: 13,
+    borderRadius: radius.full,
     justifyContent: 'center',
     position: 'relative',
   },
@@ -96,7 +102,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white,
     position: 'absolute',
     top: 2,
     shadowColor: '#000000',
@@ -106,4 +112,3 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
 });
-

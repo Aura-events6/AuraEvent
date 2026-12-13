@@ -29,7 +29,8 @@ import {
 } from 'lucide-react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
+import { ScreenBackground, StatusBadge } from '../../components/common';
 import { glassStyles } from '../../theme/glass';
 import { motionTokens } from '../../theme/motion';
 import { fetchSuperAdminHalls } from '../../services/superadminService';
@@ -48,7 +49,7 @@ export const SuperAdminHallsListScreen: React.FC = () => {
   const route = useRoute<RouteProp<{ params: HallsListRouteParams }, 'params'>>();
   const { theme } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState<SuperAdminHallFilter>(
@@ -112,51 +113,51 @@ export const SuperAdminHallsListScreen: React.FC = () => {
   const renderStatusBadge = (hall: SuperAdminHallItem) => {
     if (hall.is_subscription_exempt) {
       return (
-        <View style={[styles.badge, styles.exemptBadge]}>
-          <Sparkles size={10} color="#10B981" />
-          <Text style={styles.exemptBadgeText}>LIFETIME BYPASS</Text>
-        </View>
+        <StatusBadge
+          label="LIFETIME BYPASS"
+          variant="emerald"
+          size="sm"
+          icon={<Sparkles size={10} color={t.emeraldText} />}
+          isDark={isDark}
+        />
       );
     }
 
     if (hall.is_suspended) {
       return (
-        <View style={[styles.badge, styles.dangerBadge]}>
-          <AlertTriangle size={10} color={colors.status.danger.light} />
-          <Text style={styles.dangerBadgeText}>SUSPENDED</Text>
-        </View>
+        <StatusBadge
+          label="SUSPENDED"
+          variant="rose"
+          size="sm"
+          icon={<AlertTriangle size={10} color={t.roseText} />}
+          isDark={isDark}
+        />
       );
     }
 
     if (hall.subscription_status === 'active') {
-      return (
-        <View style={[styles.badge, styles.successBadge]}>
-          <Text style={styles.successBadgeText}>ACTIVE PAID</Text>
-        </View>
-      );
+      return <StatusBadge label="ACTIVE PAID" variant="emerald" size="sm" isDark={isDark} />;
     }
 
     if (hall.subscription_status === 'grace_period') {
-      return (
-        <View style={[styles.badge, styles.warningBadge]}>
-          <Text style={styles.warningBadgeText}>GRACE PERIOD</Text>
-        </View>
-      );
+      return <StatusBadge label="GRACE PERIOD" variant="amber" size="sm" isDark={isDark} />;
     }
 
     return (
-      <View style={[styles.badge, styles.trialBadge]}>
-        <Clock size={10} color={isDark ? colors.gold[400] : colors.gold[700]} />
-        <Text style={[styles.trialBadgeText, { color: isDark ? colors.gold[400] : colors.gold[700] }]}>
-          FREE TRIAL
-        </Text>
-      </View>
+      <StatusBadge
+        label="FREE TRIAL"
+        variant="gold"
+        size="sm"
+        icon={<Clock size={10} color={t.goldText} />}
+        isDark={isDark}
+      />
     );
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: t.background }]}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       {/* Header */}
       <View style={styles.header}>
@@ -346,7 +347,8 @@ export const SuperAdminHallsListScreen: React.FC = () => {
           )}
         />
       )}
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 };
 

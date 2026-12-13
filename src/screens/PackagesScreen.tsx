@@ -32,8 +32,12 @@ import {
   ShieldAlert,
 } from 'lucide-react-native';
 import { useAuth } from '../context/AuthContext';
-import { colors } from '../theme/colors';
+import { colors, getThemeColors } from '../theme/colors';
 import { glassStyles } from '../theme/glass';
+import { spacing, layout } from '../theme/spacing';
+import { radius } from '../theme/radius';
+import { typography } from '../theme/typography';
+import { getGoldGlowShadow } from '../theme/shadows';
 import { useBackOverlay } from '../hooks/useBackOverlay';
 import { PrimaryButton } from '../components';
 import { RollingNumberTicker } from '../components/dashboard/RollingNumberTicker';
@@ -45,7 +49,7 @@ import {
   deletePackage,
 } from '../services/hallSettingsService';
 import { HallPackageItem } from '../types/settings';
-import { ScreenBackground } from '../components/common';
+import { ScreenBackground, AppHeader, AppCard, SectionHeader, IconContainer } from '../components/common';
 
 const SUGGESTED_AMENITIES = [
   'Main Hall AC',
@@ -62,7 +66,7 @@ const SUGGESTED_AMENITIES = [
 export const PackagesScreen: React.FC = () => {
   const { user, hall, theme } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const { width: windowWidth } = useWindowDimensions();
   const isMobile = windowWidth < 600;
@@ -290,33 +294,24 @@ export const PackagesScreen: React.FC = () => {
 
   if (!canAccessPackages) {
     return (
-      <SafeAreaView
-        style={[
-          styles.container,
-          { backgroundColor: isDark ? colors.dark.background : colors.light.background },
-        ]}
-      >
-        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-        <View style={styles.accessRestrictedWrap}>
-          <View
-            style={[
-              styles.restrictedIconBox,
-              { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : '#FEE2E2' },
-            ]}
-          >
-            <ShieldAlert
-              size={44}
-              color={isDark ? colors.status.danger.dark : colors.status.danger.light}
-            />
+      <ScreenBackground isDark={isDark}>
+        <SafeAreaView style={styles.container}>
+          <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+          <View style={styles.accessRestrictedWrap}>
+            <AppCard variant="glass" padding="lg" accent="rose" isDark={isDark} style={{ alignItems: 'center', width: '100%' }}>
+              <IconContainer variant="rose" size="lg" isDark={isDark} style={{ marginBottom: spacing.md }}>
+                <ShieldAlert size={28} color={t.roseText} />
+              </IconContainer>
+              <Text style={[typography.screenTitle, styles.restrictedTitle, { color: t.text }]}>
+                Packages Access Restricted
+              </Text>
+              <Text style={[typography.body, styles.restrictedSubtitle, { color: t.textMuted }]}>
+                Your staff account does not have permission to view or manage hall pricing packages. Please contact the Hall Owner.
+              </Text>
+            </AppCard>
           </View>
-          <Text style={[styles.restrictedTitle, { color: t.text }]}>
-            Packages Access Restricted
-          </Text>
-          <Text style={[styles.restrictedSubtitle, { color: t.textMuted }]}>
-            Your staff account does not have permission to view or manage hall pricing packages. Please contact the Hall Owner.
-          </Text>
-        </View>
-      </SafeAreaView>
+        </SafeAreaView>
+      </ScreenBackground>
     );
   }
 
@@ -326,29 +321,12 @@ export const PackagesScreen: React.FC = () => {
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       {/* HEADER */}
-      <View
-        style={[
-          styles.headerWrapper,
-          {
-            paddingTop: Platform.OS === 'android' ? 26 : 10,
-            paddingHorizontal: isMobile ? 16 : 24,
-          },
-        ]}
-      >
-        <View style={[styles.headerContainer, glassStyles.getCardStyle(isDark)]}>
-          <View style={styles.brandRow}>
-            <LinearGradient colors={colors.goldGradient} style={styles.headerEmblem}>
-              <PackageIcon size={20} color="#FFFFFF" />
-            </LinearGradient>
-            <View>
-              <Text style={[styles.headerTitle, { color: t.text }]}>Packages</Text>
-              <Text style={[styles.headerSubtitle, { color: t.textMuted }]}>
-                {hall?.name || user?.hallName || 'Hall Packages & Pricing'}
-              </Text>
-            </View>
-          </View>
-        </View>
-      </View>
+      <AppHeader
+        title="Packages"
+        subtitle={hall?.name || user?.hallName || 'Hall Packages & Pricing'}
+        leftIcon={<PackageIcon size={20} color={colors.onGold} />}
+        isDark={isDark}
+      />
 
       <ScrollView
         contentContainerStyle={[
@@ -365,40 +343,31 @@ export const PackagesScreen: React.FC = () => {
         }
       >
         {/* TOOLBAR */}
-        <View style={styles.toolbarRow}>
-          <View style={styles.countGroup}>
-            <Text style={[styles.sectionTitle, { color: t.text }]}>Active Packages</Text>
-            <View
-              style={[
-                styles.badge,
-                { backgroundColor: isDark ? colors.dark.accentBg : colors.light.accentBg },
+        <SectionHeader
+          title="Active Packages"
+          count={packages.length}
+          badgeVariant="gold"
+          isDark={isDark}
+          rightElement={
+            <Pressable
+              onPress={openAddModal}
+              style={({ pressed }) => [
+                getGoldGlowShadow(),
+                { borderRadius: radius.md, overflow: 'hidden', transform: [{ scale: pressed ? 0.965 : 1 }] },
               ]}
+              accessibilityRole="button"
+              accessibilityLabel="Add Package"
             >
-              <Text
-                style={[
-                  styles.badgeText,
-                  { color: isDark ? colors.gold[400] : colors.gold[600] },
-                ]}
+              <LinearGradient
+                colors={isDark ? colors.goldGradientDark : colors.goldGradient}
+                style={styles.addBtn}
               >
-                {packages.length}
-              </Text>
-            </View>
-          </View>
-
-          <Pressable
-            onPress={openAddModal}
-            style={({ pressed }) => [
-              { transform: [{ scale: pressed ? 0.965 : 1 }] },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel="Add Package"
-          >
-            <LinearGradient colors={colors.goldGradient} style={styles.addBtn}>
-              <Plus size={15} color="#FFFFFF" style={{ marginRight: 4 }} />
-              <Text style={styles.addBtnText}>Add Package</Text>
-            </LinearGradient>
-          </Pressable>
-        </View>
+                <Plus size={15} color={colors.onGold} style={{ marginRight: 4 }} />
+                <Text style={[typography.buttonCompact, { color: colors.onGold }]}>Add Package</Text>
+              </LinearGradient>
+            </Pressable>
+          }
+        />
 
         {/* ERROR BANNER */}
         {errorMsg && !isModalOpen && (
@@ -443,26 +412,31 @@ export const PackagesScreen: React.FC = () => {
             </Text>
           </View>
         ) : packages.length === 0 ? (
-          <View style={[styles.emptyBox, glassStyles.getCardStyle(isDark)]}>
-            <PackageIcon size={36} color={t.textSubtle} />
-            <Text style={[styles.emptyTitle, { color: t.text }]}>
+          <AppCard variant="glass" padding="lg" isDark={isDark} style={styles.emptyBox}>
+            <IconContainer variant="gold" size="lg" isDark={isDark}>
+              <PackageIcon size={24} color={t.goldText} />
+            </IconContainer>
+            <Text style={[typography.screenTitle, { color: t.text, marginTop: spacing.xs }]}>
               No Packages Configured
             </Text>
-            <Text style={[styles.emptySubtitle, { color: t.textMuted }]}>
+            <Text style={[typography.subtitle, { color: t.textMuted, textAlign: 'center' }]}>
               Create packages with standard pricing and included amenities to streamline booking quotes.
             </Text>
-          </View>
+          </AppCard>
         ) : (
           <View style={styles.cardsList}>
             {packages.map((pkg) => (
-              <View
+              <AppCard
                 key={pkg.id}
-                style={[styles.packageCard, glassStyles.getCardStyle(isDark)]}
+                variant="glass"
+                padding="lg"
+                isDark={isDark}
+                style={styles.packageCard}
               >
                 <View style={styles.pkgTopRow}>
                   <View style={{ flex: 1 }}>
                     <View style={styles.titleWithTag}>
-                      <Text style={[styles.pkgName, { color: t.text }]}>
+                      <Text style={[typography.cardTitle, { fontSize: 16, color: t.text }]}>
                         {pkg.name}
                       </Text>
                     </View>
@@ -471,10 +445,7 @@ export const PackagesScreen: React.FC = () => {
                       isCurrency
                       prefix="₹"
                       duration={480}
-                      style={[
-                        styles.pkgPrice,
-                        { color: isDark ? colors.gold[400] : colors.gold[600] },
-                      ]}
+                      style={[typography.kpiValue, { color: t.goldText, marginTop: 2 }]}
                     />
                   </View>
 
@@ -534,32 +505,28 @@ export const PackagesScreen: React.FC = () => {
                         style={[
                           styles.amenityChip,
                           {
-                            backgroundColor: isDark
-                              ? 'rgba(255, 255, 255, 0.06)'
-                              : 'rgba(0, 0, 0, 0.04)',
-                            borderColor: isDark
-                              ? 'rgba(255, 255, 255, 0.08)'
-                              : 'rgba(0, 0, 0, 0.08)',
+                            backgroundColor: t.subcard,
+                            borderColor: t.subcardBorder,
                           },
                         ]}
                       >
                         <Check
                           size={11}
-                          color={isDark ? colors.gold[400] : colors.gold[600]}
+                          color={t.goldText}
                           style={{ marginRight: 4 }}
                         />
-                        <Text style={[styles.amenityText, { color: t.text }]}>
+                        <Text style={[typography.caption, { color: t.text }]}>
                           {item}
                         </Text>
                       </View>
                     ))
                   ) : (
-                    <Text style={[styles.noAmenitiesText, { color: t.textSubtle }]}>
+                    <Text style={[typography.subtitle, { color: t.textSubtle, fontStyle: 'italic' }]}>
                       Standard hall access
                     </Text>
                   )}
                 </View>
-              </View>
+              </AppCard>
             ))}
           </View>
         )}
@@ -583,9 +550,8 @@ export const PackagesScreen: React.FC = () => {
           <Animated.View
             style={[
               styles.modalCard,
+              glassStyles.getModalStyle(isDark),
               {
-                backgroundColor: isDark ? '#18171B' : '#FFFFFF',
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(198, 151, 73, 0.25)',
                 transform: [
                   {
                     translateY: sheetAnim.interpolate({
@@ -830,13 +796,12 @@ export const PackagesScreen: React.FC = () => {
                   disabled={submitState !== 'idle'}
                   style={({ pressed }) => [
                     styles.primaryCtaBtn,
+                    getGoldGlowShadow(),
                     {
                       backgroundColor:
                         submitState === 'saved'
-                          ? '#059669'
-                          : isDark
-                          ? colors.gold[500]
-                          : colors.gold[600],
+                          ? colors.status.success.solid
+                          : colors.gold[500],
                       transform: [{ scale: pressed && submitState === 'idle' ? 0.965 : 1 }],
                       opacity: submitState === 'saving' ? 0.88 : 1,
                     },
@@ -846,22 +811,22 @@ export const PackagesScreen: React.FC = () => {
                 >
                   {submitState === 'saving' ? (
                     <View style={styles.ctaLoadingRow}>
-                      <ActivityIndicator size="small" color="#000000" />
-                      <Text style={styles.primaryCtaText}>
+                      <ActivityIndicator size="small" color={colors.onGold} />
+                      <Text style={[typography.buttonPrimary, { color: colors.onGold }]}>
                         {editingPkg ? 'Updating Package...' : 'Saving Package...'}
                       </Text>
                     </View>
                   ) : submitState === 'saved' ? (
                     <View style={styles.ctaLoadingRow}>
-                      <Check size={18} color="#FFFFFF" strokeWidth={3} />
-                      <Text style={[styles.primaryCtaText, { color: '#FFFFFF' }]}>
+                      <Check size={18} color={colors.onGold} strokeWidth={3} />
+                      <Text style={[typography.buttonPrimary, { color: colors.onGold }]}>
                         {editingPkg ? 'Package Updated ✓' : 'Package Saved ✓'}
                       </Text>
                     </View>
                   ) : (
                     <View style={styles.ctaLoadingRow}>
-                      <Sparkles size={16} color="#000000" />
-                      <Text style={styles.primaryCtaText}>
+                      <Sparkles size={16} color={colors.onGold} />
+                      <Text style={[typography.buttonPrimary, { color: colors.onGold }]}>
                         {editingPkg ? 'Update Package' : 'Save Package'}
                       </Text>
                     </View>

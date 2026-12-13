@@ -22,8 +22,11 @@ import {
   ShieldAlert,
 } from 'lucide-react-native';
 import { useAuth } from '../context/AuthContext';
-import { colors } from '../theme/colors';
+import { colors, getThemeColors } from '../theme/colors';
 import { glassStyles } from '../theme/glass';
+import { spacing, layout } from '../theme/spacing';
+import { radius } from '../theme/radius';
+import { typography } from '../theme/typography';
 import {
   WeeklyCalendarResponse,
   BookingSlot,
@@ -42,7 +45,7 @@ import {
 import { useRealtimeCalendar } from '../hooks/useRealtimeCalendar';
 import { useNavigation } from '@react-navigation/native';
 import { fetchWeeklyCalendar } from '../services/calendarService';
-import { ScreenBackground } from '../components/common';
+import { ScreenBackground, AppCard, IconContainer } from '../components/common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   SummaryRevenueHeader,
@@ -57,7 +60,7 @@ export const CalendarScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const { user, theme, hall, logout } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const { width: windowWidth } = useWindowDimensions();
   const isMobile = windowWidth < 600;
@@ -226,37 +229,33 @@ export const CalendarScreen: React.FC = () => {
 
   if (!canAccessCalendar) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: t.background }]}>
-        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-        <View style={styles.accessRestrictedWrap}>
-          <View
-            style={[
-              styles.restrictedIconBox,
-              { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : '#FEE2E2' },
-            ]}
-          >
-            <ShieldAlert
-              size={44}
-              color={isDark ? colors.status.danger.dark : colors.status.danger.light}
-            />
+      <ScreenBackground isDark={isDark}>
+        <SafeAreaView style={styles.container}>
+          <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+          <View style={styles.accessRestrictedWrap}>
+            <AppCard variant="glass" padding="lg" accent="rose" isDark={isDark} style={{ alignItems: 'center', width: '100%' }}>
+              <IconContainer variant="rose" size="lg" isDark={isDark} style={{ marginBottom: spacing.md }}>
+                <ShieldAlert size={28} color={t.roseText} />
+              </IconContainer>
+              <Text style={[typography.screenTitle, styles.restrictedTitle, { color: t.text }]}>
+                Calendar Access Restricted
+              </Text>
+              <Text style={[typography.body, styles.restrictedSubtitle, { color: t.textMuted }]}>
+                Your staff account does not have permission to view or manage bookings on the Calendar. Please contact the Hall Owner to grant access.
+              </Text>
+              <TouchableOpacity
+                style={[
+                  styles.backToHomeBtn,
+                  { backgroundColor: t.controlSurface, borderColor: t.controlBorder },
+                ]}
+                onPress={() => navigation.navigate('Dashboard')}
+              >
+                <Text style={[typography.buttonCompact, { color: t.text }]}>Return to Home</Text>
+              </TouchableOpacity>
+            </AppCard>
           </View>
-          <Text style={[styles.restrictedTitle, { color: t.text }]}>
-            Calendar Access Restricted
-          </Text>
-          <Text style={[styles.restrictedSubtitle, { color: t.textMuted }]}>
-            Your staff account does not have permission to view or manage bookings on the Calendar. Please contact the Hall Owner to grant access.
-          </Text>
-          <TouchableOpacity
-            style={[
-              styles.backToHomeBtn,
-              { backgroundColor: isDark ? colors.dark.card : colors.light.card },
-            ]}
-            onPress={() => navigation.navigate('Dashboard')}
-          >
-            <Text style={[styles.backToHomeBtnText, { color: t.text }]}>Return to Home</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+        </SafeAreaView>
+      </ScreenBackground>
     );
   }
 

@@ -21,7 +21,8 @@ import { PackagesScreen } from '../screens/PackagesScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { ExpenseTrackerScreen } from '../screens/expenses';
 import { useAuth } from '../context/AuthContext';
-import { colors } from '../theme/colors';
+import { colors, getThemeColors } from '../theme/colors';
+import { getModalShadow, getGoldGlowShadow } from '../theme/shadows';
 
 const Tab = createBottomTabNavigator();
 
@@ -54,9 +55,8 @@ const GlidingTabBar: React.FC<BottomTabBarProps & { isDark: boolean }> = ({
     ? insets.bottom + (Platform.OS === 'android' ? 8 : 8)
     : 16;
 
-  const inactiveColor = isDark
-    ? 'rgba(255, 255, 255, 0.55)'
-    : 'rgba(40, 36, 32, 0.55)';
+  const t = getThemeColors(isDark);
+  const inactiveColor = t.tabInactive;
 
   return (
     <View
@@ -72,13 +72,10 @@ const GlidingTabBar: React.FC<BottomTabBarProps & { isDark: boolean }> = ({
         onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
         style={[
           styles.floatingNavContainer,
+          getModalShadow(isDark),
           {
-            backgroundColor: isDark
-              ? '#141417'
-              : '#FFFFFF',
-            borderColor: isDark
-              ? 'rgba(214, 174, 107, 0.22)'
-              : 'rgba(198, 151, 73, 0.20)',
+            backgroundColor: t.modalSurface,
+            borderColor: t.cardBorder,
           },
         ]}
       >
@@ -88,6 +85,7 @@ const GlidingTabBar: React.FC<BottomTabBarProps & { isDark: boolean }> = ({
             pointerEvents="none"
             style={[
               styles.glidingPill,
+              getGoldGlowShadow(),
               {
                 width: tabWidth,
                 transform: [{ translateX: pillTranslateX }],
@@ -95,7 +93,7 @@ const GlidingTabBar: React.FC<BottomTabBarProps & { isDark: boolean }> = ({
             ]}
           >
             <LinearGradient
-              colors={colors.goldGradient}
+              colors={isDark ? colors.goldGradientDark : colors.goldGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.pillGradient}

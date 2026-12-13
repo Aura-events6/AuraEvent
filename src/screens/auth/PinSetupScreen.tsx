@@ -12,14 +12,14 @@ import {
 } from 'react-native';
 import { KeyRound, Check, ShieldCheck, Sparkles } from 'lucide-react-native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
 import { glassStyles } from '../../theme/glass';
-import { PinDots, PinKeypad } from '../../components';
+import { PinDots, PinKeypad, ScreenBackground, StatusBadge, IconContainer } from '../../components';
 
 export const PinSetupScreen: React.FC = () => {
   const { theme, setupPin, user } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const [step, setStep] = useState<'create' | 'confirm'>('create');
   const [createdPin, setCreatedPin] = useState('');
@@ -133,8 +133,9 @@ export const PinSetupScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: t.background }]}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       <ScrollView
         contentContainerStyle={styles.content}
@@ -158,21 +159,9 @@ export const PinSetupScreen: React.FC = () => {
             },
           ]}
         >
-          <View
-            style={[
-              styles.iconCircle,
-              {
-                backgroundColor: isDark
-                  ? 'rgba(229, 184, 66, 0.15)'
-                  : 'rgba(198, 151, 73, 0.18)',
-                borderColor: isDark
-                  ? 'rgba(229, 184, 66, 0.3)'
-                  : 'rgba(198, 151, 73, 0.35)',
-              },
-            ]}
-          >
-            <KeyRound size={26} color={isDark ? colors.gold[400] : colors.gold[600]} />
-          </View>
+          <IconContainer variant="gold" size="lg" isDark={isDark} style={{ marginBottom: 16 }}>
+            <KeyRound size={24} color={t.goldText} />
+          </IconContainer>
 
           <Text style={[styles.title, { color: t.text }]}>
             {step === 'create' ? 'Set Your 4-Digit PIN' : 'Confirm Your PIN'}
@@ -185,28 +174,13 @@ export const PinSetupScreen: React.FC = () => {
           </Text>
 
           {/* Step Pill */}
-          <View
-            style={[
-              styles.stepBadge,
-              {
-                backgroundColor: isDark
-                  ? 'rgba(255, 255, 255, 0.06)'
-                  : 'rgba(198, 151, 73, 0.12)',
-                borderColor: isDark
-                  ? 'rgba(255, 255, 255, 0.1)'
-                  : 'rgba(198, 151, 73, 0.25)',
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.stepBadgeText,
-                { color: isDark ? colors.gold[400] : colors.gold[600] },
-              ]}
-            >
-              Step {step === 'create' ? '1' : '2'} of 2: {step === 'create' ? 'Enter PIN' : 'Verify PIN'}
-            </Text>
-          </View>
+          <StatusBadge
+            label={`Step ${step === 'create' ? '1' : '2'} of 2: ${step === 'create' ? 'Enter PIN' : 'Verify PIN'}`}
+            variant="gold"
+            size="md"
+            isDark={isDark}
+            style={{ marginTop: 12 }}
+          />
         </Animated.View>
 
         {/* 4 Dots Visual Indicator */}
@@ -259,7 +233,8 @@ export const PinSetupScreen: React.FC = () => {
           </Text>
         </Pressable>
       </ScrollView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 };
 

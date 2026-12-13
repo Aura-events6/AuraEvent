@@ -44,8 +44,11 @@ import {
   RotateCcw,
 } from 'lucide-react-native';
 import { useAuth } from '../context/AuthContext';
-import { colors } from '../theme/colors';
+import { colors, getThemeColors } from '../theme/colors';
 import { glassStyles } from '../theme/glass';
+import { spacing } from '../theme/spacing';
+import { radius } from '../theme/radius';
+import { typography } from '../theme/typography';
 import { useBackOverlay } from '../hooks/useBackOverlay';
 import {
   GoldSwitch,
@@ -67,7 +70,7 @@ export const SettingsScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { user, hall, theme, toggleTheme, lockApp, logout, refreshContext, updateHallState } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const { width: windowWidth } = useWindowDimensions();
   const isMobile = windowWidth < 600;
@@ -603,9 +606,8 @@ export const SettingsScreen: React.FC = () => {
         <Pressable
           style={({ pressed }) => [
             styles.profileCard,
+            glassStyles.getCardStyle(isDark),
             {
-              backgroundColor: isDark ? colors.dark.card : colors.light.card,
-              borderColor: isDark ? 'rgba(214, 174, 107, 0.16)' : 'rgba(198, 151, 73, 0.16)',
               transform: [{ scale: pressed ? 0.985 : 1 }],
             },
           ]}
@@ -1369,9 +1371,8 @@ export const SettingsScreen: React.FC = () => {
           <Animated.View
             style={[
               styles.eventTypesModalCard,
+              glassStyles.getModalStyle(isDark),
               {
-                backgroundColor: isDark ? '#18171B' : '#FFFFFF',
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(198, 151, 73, 0.25)',
                 transform: [
                   {
                     translateY: eventTypesAnim.interpolate({
@@ -1509,9 +1510,8 @@ export const SettingsScreen: React.FC = () => {
           <Animated.View
             style={[
               styles.modalCard,
+              glassStyles.getModalStyle(isDark),
               {
-                backgroundColor: isDark ? '#18171B' : '#FFFFFF',
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(198, 151, 73, 0.25)',
                 transform: [
                   {
                     translateY: profileAnim.interpolate({
@@ -1690,9 +1690,8 @@ export const SettingsScreen: React.FC = () => {
           <Animated.View
             style={[
               styles.modalCard,
+              glassStyles.getModalStyle(isDark),
               {
-                backgroundColor: isDark ? '#18171B' : '#FFFFFF',
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(198, 151, 73, 0.25)',
                 transform: [
                   {
                     translateY: timingsAnim.interpolate({

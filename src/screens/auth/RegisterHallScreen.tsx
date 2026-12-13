@@ -30,9 +30,9 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
 import { glassStyles } from '../../theme/glass';
-import { AuthInput, PrimaryButton, SecondaryButton } from '../../components';
+import { AuthInput, PrimaryButton, SecondaryButton, ScreenBackground } from '../../components';
 import { AuthStackParamList, SlotMode } from '../../types';
 
 type RegisterHallNavigationProp = NativeStackNavigationProp<
@@ -44,7 +44,7 @@ export const RegisterHallScreen: React.FC = () => {
   const navigation = useNavigation<RegisterHallNavigationProp>();
   const { theme, registerHall } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const { width: windowWidth } = useWindowDimensions();
   const isMobile = windowWidth < 600;
@@ -171,8 +171,9 @@ export const RegisterHallScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: t.background }]}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -680,7 +681,8 @@ export const RegisterHallScreen: React.FC = () => {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 };
 

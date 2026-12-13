@@ -11,8 +11,13 @@ import {
 } from 'lucide-react-native';
 import { TeamMemberItem } from '../../types/staff';
 import { RoleBadge } from '../RoleBadge';
-import { colors } from '../../theme/colors';
-import { glassStyles } from '../../theme/glass';
+import { getThemeColors } from '../../theme/colors';
+import { spacing } from '../../theme/spacing';
+import { radius } from '../../theme/radius';
+import { typography } from '../../theme/typography';
+import { AppCard } from '../common/AppCard';
+import { IconContainer } from '../common/IconContainer';
+import { StatusBadge } from '../common/StatusBadge';
 
 interface StaffCardProps {
   member: TeamMemberItem;
@@ -42,16 +47,14 @@ export const StaffCard: React.FC<StaffCardProps> = ({
   onDelete,
   isDark = true,
 }) => {
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
   const isOwner = member.role === 'owner';
   const isActive = member.is_active;
 
-  // Extract granted permissions
   const activeScreens = Object.entries(member.screen_access || {})
     .filter(([_, granted]) => Boolean(granted))
     .map(([key]) => SCREEN_NAME_MAP[key] || key);
 
-  // Format joined date
   const joinedDate = React.useMemo(() => {
     try {
       if (!member.created_at) return '';
@@ -67,50 +70,32 @@ export const StaffCard: React.FC<StaffCardProps> = ({
   }, [member.created_at]);
 
   return (
-    <View
-      style={[
-        styles.card,
-        glassStyles.getCardStyle(isDark),
-        !isActive && styles.inactiveCard,
-      ]}
+    <AppCard
+      variant="glass"
+      padding="md"
+      isDark={isDark}
+      style={[styles.card, !isActive && styles.inactiveCard]}
     >
       {/* Header Info */}
       <View style={styles.topRow}>
         <View style={styles.userIdentity}>
-          <View
-            style={[
-              styles.avatar,
-              {
-                backgroundColor: isOwner
-                  ? isDark
-                    ? colors.dark.accentBg
-                    : colors.light.accentBg
-                  : isDark
-                  ? 'rgba(255, 255, 255, 0.08)'
-                  : 'rgba(28, 25, 23, 0.08)',
-              },
-            ]}
+          <IconContainer
+            variant={isOwner ? 'gold' : 'neutral'}
+            size="md"
+            isDark={isDark}
           >
             {isOwner ? (
-              <Sparkles
-                size={18}
-                color={isDark ? colors.gold[400] : colors.gold[600]}
-              />
+              <Sparkles size={18} color={t.goldText} />
             ) : (
-              <Text
-                style={[
-                  styles.avatarInitial,
-                  { color: isDark ? colors.gold[400] : colors.gold[600] },
-                ]}
-              >
+              <Text style={[typography.cardTitle, { color: t.goldText, fontSize: 16 }]}>
                 {member.username.charAt(0).toUpperCase()}
               </Text>
             )}
-          </View>
+          </IconContainer>
 
-          <View>
+          <View style={{ minWidth: 0 }}>
             <View style={styles.nameRow}>
-              <Text style={[styles.username, { color: t.text }]}>
+              <Text style={[typography.cardTitle, { color: t.text }]}>
                 @{member.username}
               </Text>
               <RoleBadge role={member.role} size="small" />
@@ -119,7 +104,7 @@ export const StaffCard: React.FC<StaffCardProps> = ({
             {joinedDate ? (
               <View style={styles.joinedRow}>
                 <Clock size={11} color={t.textSubtle} />
-                <Text style={[styles.joinedText, { color: t.textSubtle }]}>
+                <Text style={[typography.caption, { color: t.textSubtle }]}>
                   Joined {joinedDate}
                 </Text>
               </View>
@@ -128,62 +113,24 @@ export const StaffCard: React.FC<StaffCardProps> = ({
         </View>
 
         {!isActive && (
-          <View
-            style={[
-              styles.statusPill,
-              {
-                backgroundColor: isDark
-                  ? colors.status.danger.bgDark
-                  : colors.status.danger.bgLight,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.statusText,
-                {
-                  color: isDark
-                    ? colors.status.danger.dark
-                    : colors.status.danger.light,
-                },
-              ]}
-            >
-              Inactive
-            </Text>
-          </View>
+          <StatusBadge label="INACTIVE" variant="rose" size="sm" isDark={isDark} />
         )}
       </View>
 
       {/* Screen Access Tags */}
       <View style={styles.permissionsSection}>
-        <Text style={[styles.permissionsLabel, { color: t.textSubtle }]}>
+        <Text style={[typography.overline, styles.permissionsLabel, { color: t.textSubtle }]}>
           {isOwner ? 'Full Administrative Access' : 'Screen Permissions'}
         </Text>
 
         {isOwner ? (
           <View style={styles.chipsWrap}>
-            <View
-              style={[
-                styles.permissionChip,
-                {
-                  backgroundColor: isDark
-                    ? colors.dark.accentBg
-                    : colors.light.accentBg,
-                  borderColor: isDark
-                    ? 'rgba(214, 174, 107, 0.25)'
-                    : 'rgba(198, 151, 73, 0.35)',
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.permissionChipText,
-                  { color: isDark ? colors.gold[400] : colors.gold[600] },
-                ]}
-              >
-                All Screens Granted (Super Admin)
-              </Text>
-            </View>
+            <StatusBadge
+              label="All Screens Granted (Owner)"
+              variant="gold"
+              size="sm"
+              isDark={isDark}
+            />
           </View>
         ) : (
           <View style={styles.chipsWrap}>
@@ -194,27 +141,18 @@ export const StaffCard: React.FC<StaffCardProps> = ({
                   style={[
                     styles.permissionChip,
                     {
-                      backgroundColor: isDark
-                        ? 'rgba(255, 255, 255, 0.05)'
-                        : 'rgba(28, 25, 23, 0.05)',
-                      borderColor: isDark
-                        ? 'rgba(255, 255, 255, 0.08)'
-                        : 'rgba(198, 151, 73, 0.15)',
+                      backgroundColor: t.subcard,
+                      borderColor: t.subcardBorder,
                     },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.permissionChipText,
-                      { color: isDark ? t.text : '#1C1917' },
-                    ]}
-                  >
+                  <Text style={[typography.caption, { color: t.text }]}>
                     {screen}
                   </Text>
                 </View>
               ))
             ) : (
-              <Text style={[styles.noPermissionsText, { color: t.textSubtle }]}>
+              <Text style={[typography.subtitle, { color: t.textSubtle, fontStyle: 'italic' }]}>
                 No screen permissions granted
               </Text>
             )}
@@ -222,42 +160,23 @@ export const StaffCard: React.FC<StaffCardProps> = ({
         )}
       </View>
 
-      {/* Action Buttons Row (Only for non-owner staff) */}
+      {/* Action Buttons Row */}
       {!isOwner && (
-        <View
-          style={[
-            styles.actionsRow,
-            {
-              borderTopWidth: StyleSheet.hairlineWidth,
-              borderTopColor: isDark
-                ? 'rgba(255, 255, 255, 0.08)'
-                : 'rgba(198, 151, 73, 0.15)',
-            },
-          ]}
-        >
+        <View style={[styles.actionsRow, { borderTopColor: t.divider }]}>
           {isActive ? (
-            /* ACTIVE STAFF ACTIONS: Permissions, Reset Password, Deactivate */
             <>
               {onEditPermissions && (
                 <Pressable
                   style={({ pressed }) => [
                     styles.actionBtn,
-                    { transform: [{ scale: pressed ? 0.94 : 1 }] },
+                    pressed ? { transform: [{ scale: 0.94 }] } : null,
                   ]}
                   onPress={() => onEditPermissions(member)}
                   accessibilityRole="button"
                   accessibilityLabel={`Edit permissions for ${member.username}`}
                 >
-                  <ShieldCheck
-                    size={14}
-                    color={isDark ? colors.gold[400] : colors.gold[600]}
-                  />
-                  <Text
-                    style={[
-                      styles.actionBtnText,
-                      { color: isDark ? colors.gold[400] : colors.gold[600] },
-                    ]}
-                  >
+                  <ShieldCheck size={14} color={t.goldText} />
+                  <Text style={[typography.buttonCompact, { color: t.goldText }]}>
                     Permissions
                   </Text>
                 </Pressable>
@@ -267,22 +186,14 @@ export const StaffCard: React.FC<StaffCardProps> = ({
                 <Pressable
                   style={({ pressed }) => [
                     styles.actionBtn,
-                    { transform: [{ scale: pressed ? 0.94 : 1 }] },
+                    pressed ? { transform: [{ scale: 0.94 }] } : null,
                   ]}
                   onPress={() => onResetPassword(member)}
                   accessibilityRole="button"
                   accessibilityLabel={`Reset password for ${member.username}`}
                 >
-                  <KeyRound
-                    size={14}
-                    color={isDark ? colors.gold[400] : colors.gold[600]}
-                  />
-                  <Text
-                    style={[
-                      styles.actionBtnText,
-                      { color: isDark ? colors.gold[400] : colors.gold[600] },
-                    ]}
-                  >
+                  <KeyRound size={14} color={t.goldText} />
+                  <Text style={[typography.buttonCompact, { color: t.goldText }]}>
                     Reset Password
                   </Text>
                 </Pressable>
@@ -292,11 +203,8 @@ export const StaffCard: React.FC<StaffCardProps> = ({
                 <Pressable
                   style={({ pressed }) => [
                     styles.actionBtn,
-                    styles.deactivateBtn,
                     {
-                      backgroundColor: isDark
-                        ? colors.status.warning.bgDark
-                        : colors.status.warning.bgLight,
+                      backgroundColor: t.amberPillBg,
                       transform: [{ scale: pressed ? 0.94 : 1 }],
                     },
                   ]}
@@ -304,36 +212,21 @@ export const StaffCard: React.FC<StaffCardProps> = ({
                   accessibilityRole="button"
                   accessibilityLabel={`Deactivate staff member ${member.username}`}
                 >
-                  <UserX
-                    size={14}
-                    color={isDark ? colors.status.warning.dark : colors.status.warning.light}
-                  />
-                  <Text
-                    style={[
-                      styles.actionBtnText,
-                      {
-                        color: isDark
-                          ? colors.status.warning.dark
-                          : colors.status.warning.light,
-                      },
-                    ]}
-                  >
+                  <UserX size={14} color={t.amberText} />
+                  <Text style={[typography.buttonCompact, { color: t.amberText }]}>
                     Deactivate
                   </Text>
                 </Pressable>
               )}
             </>
           ) : (
-            /* INACTIVE STAFF ACTIONS: Reactivate, Delete Permanently */
             <>
               {onReactivate && (
                 <Pressable
                   style={({ pressed }) => [
                     styles.actionBtn,
                     {
-                      backgroundColor: isDark
-                        ? colors.status.success.bgDark
-                        : colors.status.success.bgLight,
+                      backgroundColor: t.emeraldPillBg,
                       transform: [{ scale: pressed ? 0.94 : 1 }],
                     },
                   ]}
@@ -341,20 +234,8 @@ export const StaffCard: React.FC<StaffCardProps> = ({
                   accessibilityRole="button"
                   accessibilityLabel={`Reactivate staff member ${member.username}`}
                 >
-                  <UserCheck
-                    size={14}
-                    color={isDark ? colors.status.success.dark : colors.status.success.light}
-                  />
-                  <Text
-                    style={[
-                      styles.actionBtnText,
-                      {
-                        color: isDark
-                          ? colors.status.success.dark
-                          : colors.status.success.light,
-                      },
-                    ]}
-                  >
+                  <UserCheck size={14} color={t.emeraldText} />
+                  <Text style={[typography.buttonCompact, { color: t.emeraldText }]}>
                     Reactivate
                   </Text>
                 </Pressable>
@@ -364,11 +245,8 @@ export const StaffCard: React.FC<StaffCardProps> = ({
                 <Pressable
                   style={({ pressed }) => [
                     styles.actionBtn,
-                    styles.deactivateBtn,
                     {
-                      backgroundColor: isDark
-                        ? colors.status.danger.bgDark
-                        : colors.status.danger.bgLight,
+                      backgroundColor: t.rosePillBg,
                       transform: [{ scale: pressed ? 0.94 : 1 }],
                     },
                   ]}
@@ -376,20 +254,8 @@ export const StaffCard: React.FC<StaffCardProps> = ({
                   accessibilityRole="button"
                   accessibilityLabel={`Delete staff member ${member.username} permanently`}
                 >
-                  <Trash2
-                    size={14}
-                    color={isDark ? colors.status.danger.dark : colors.status.danger.light}
-                  />
-                  <Text
-                    style={[
-                      styles.actionBtnText,
-                      {
-                        color: isDark
-                          ? colors.status.danger.dark
-                          : colors.status.danger.light,
-                      },
-                    ]}
-                  >
+                  <Trash2 size={14} color={t.roseText} />
+                  <Text style={[typography.buttonCompact, { color: t.roseText }]}>
                     Delete Permanently
                   </Text>
                 </Pressable>
@@ -398,123 +264,76 @@ export const StaffCard: React.FC<StaffCardProps> = ({
           )}
         </View>
       )}
-    </View>
+    </AppCard>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    padding: 16,
-    borderRadius: 20,
-    marginBottom: 14,
+    marginBottom: spacing.base,
   },
   inactiveCard: {
-    opacity: 0.65,
+    opacity: 0.7,
   },
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.md,
   },
   userIdentity: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-  },
-  avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarInitial: {
-    fontSize: 16,
-    fontWeight: '800',
+    gap: spacing.md,
+    flex: 1,
+    minWidth: 0,
   },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  username: {
-    fontSize: 15,
-    fontWeight: '700',
-    letterSpacing: -0.2,
+    gap: spacing.sm,
   },
   joinedRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: spacing.xxs,
     marginTop: 2,
-  },
-  joinedText: {
-    fontSize: 11,
-  },
-  statusPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-  },
-  statusText: {
-    fontSize: 10,
-    fontWeight: '700',
-    textTransform: 'uppercase',
   },
   permissionsSection: {
     marginTop: 2,
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   permissionsLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    marginBottom: 6,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    marginBottom: spacing.xs,
   },
   chipsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: spacing.xs,
   },
   permissionChip: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    borderRadius: radius.xs,
     borderWidth: 1,
-  },
-  permissionChipText: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  noPermissionsText: {
-    fontSize: 12,
-    fontStyle: 'italic',
   },
   actionsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    gap: 12,
-    paddingTop: 12,
-    marginTop: 8,
+    gap: spacing.sm,
+    paddingTop: spacing.md,
+    marginTop: spacing.sm,
+    borderTopWidth: 1,
   },
   actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-    minHeight: 36,
-  },
-  deactivateBtn: {
-    marginLeft: 4,
-  },
-  actionBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm + 2,
+    borderRadius: radius.sm,
+    minHeight: 38,
   },
 });
-

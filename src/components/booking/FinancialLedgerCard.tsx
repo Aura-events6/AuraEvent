@@ -1,9 +1,12 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors } from '../../theme/colors';
+import { getThemeColors } from '../../theme/colors';
+import { spacing } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
 import { formatCurrency } from '../../utils/dateUtils';
 import { DynamicExpenseItem } from './DynamicExpensesList';
 import { RollingNumberTicker } from '../dashboard';
+import { AppCard } from '../common/AppCard';
 
 interface FinancialLedgerCardProps {
   baseCost: number;
@@ -25,29 +28,23 @@ export const FinancialLedgerCard: React.FC<FinancialLedgerCardProps> = ({
   currencySymbol = '₹',
   isDark = false,
 }) => {
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
   const isFullyPaid = balanceDue === 0 && totalCost > 0;
 
   return (
-    <View
-      style={[
-        styles.ledgerCard,
-        {
-          backgroundColor: isDark
-            ? 'rgba(198, 151, 73, 0.08)'
-            : 'rgba(198, 151, 73, 0.05)',
-          borderColor: isDark
-            ? 'rgba(214, 174, 107, 0.20)'
-            : 'rgba(198, 151, 73, 0.20)',
-        },
-      ]}
+    <AppCard
+      variant="subcard"
+      padding="md"
+      accent="gold"
+      isDark={isDark}
+      style={[styles.ledgerCard, { backgroundColor: t.goldPillBg }]}
     >
       {/* Package Base Cost */}
       <View style={styles.lineItem}>
-        <Text style={[styles.itemLabelMuted, { color: t.text }]}>
+        <Text style={[typography.subtitle, styles.itemLabelMuted, { color: t.textSecondary }]}>
           Package Base Cost
         </Text>
-        <Text style={[styles.itemValBold, { color: t.text }]}>
+        <Text style={[typography.caption, { color: t.text, fontWeight: '700' }]}>
           {formatCurrency(baseCost, currencySymbol)}
         </Text>
       </View>
@@ -59,79 +56,54 @@ export const FinancialLedgerCard: React.FC<FinancialLedgerCardProps> = ({
 
         return (
           <View key={exp.id} style={styles.lineItem}>
-            <Text style={[styles.itemLabelMuted, { color: t.text }]} numberOfLines={1}>
+            <Text style={[typography.subtitle, styles.itemLabelMuted, { color: t.textSecondary }]} numberOfLines={1}>
               {exp.reason.trim() || 'Extra Expense'}
             </Text>
-            <Text style={[styles.itemValBold, { color: t.text }]}>
+            <Text style={[typography.caption, { color: t.text, fontWeight: '700' }]}>
               +{formatCurrency(amt, currencySymbol)}
             </Text>
           </View>
         );
       })}
 
-      {/* Horizontal divider */}
-      <View
-        style={[
-          styles.divider,
-          {
-            backgroundColor: isDark
-              ? 'rgba(214, 174, 107, 0.20)'
-              : 'rgba(198, 151, 73, 0.20)',
-          },
-        ]}
-      />
+      <View style={[styles.divider, { backgroundColor: t.divider }]} />
 
       {/* Total Amount */}
       <View style={styles.lineItem}>
-        <Text style={[styles.totalLabel, { color: t.text }]}>
+        <Text style={[typography.cardTitle, { color: t.text }]}>
           Total Amount
         </Text>
-        <Text style={[styles.totalVal, { color: isDark ? colors.gold[400] : '#6F4D22' }]}>
+        <Text style={[typography.cardTitle, { color: t.goldText, fontVariant: ['tabular-nums'] }]}>
           {formatCurrency(totalCost, currencySymbol)}
         </Text>
       </View>
 
       {/* Advance Paid Now */}
-      <View style={[styles.lineItem, { marginTop: 4 }]}>
-        <Text style={styles.advanceLabel}>
+      <View style={[styles.lineItem, { marginTop: spacing.xxs }]}>
+        <Text style={[typography.subtitle, { color: t.emeraldText, fontWeight: '600' }]}>
           Advance Paid Now
         </Text>
-        <Text style={styles.advanceVal}>
+        <Text style={[typography.subtitle, { color: t.emeraldText, fontWeight: '700', fontVariant: ['tabular-nums'] }]}>
           -{formatCurrency(advanceAmount, currencySymbol)}
         </Text>
       </View>
 
       {/* Dashed divider & Remaining Balance Hero */}
-      <View
-        style={[
-          styles.dashedHeroDivider,
-          {
-            borderTopColor: isDark
-              ? 'rgba(214, 174, 107, 0.35)'
-              : 'rgba(198, 151, 73, 0.35)',
-          },
-        ]}
-      >
+      <View style={[styles.dashedHeroDivider, { borderTopColor: t.controlBorder }]}>
         <View style={styles.heroRow}>
           <View>
             <Text
               style={[
-                styles.heroLabel,
-                {
-                  color: isFullyPaid
-                    ? '#059669'
-                    : isDark
-                    ? colors.gold[400]
-                    : '#6F4D22',
-                },
+                typography.overline,
+                { color: isFullyPaid ? t.emeraldText : t.goldText },
               ]}
             >
               {isFullyPaid ? 'FULLY PAID' : 'REMAINING BALANCE'}
             </Text>
             <Text
               style={[
-                styles.heroHint,
-                { color: isFullyPaid ? '#059669' : t.textMuted },
+                typography.micro,
+                { color: isFullyPaid ? t.emeraldText : t.textMuted, marginTop: 2, fontWeight: '500' },
               ]}
             >
               {isFullyPaid ? 'No balance due' : 'Added to Khatabook'}
@@ -143,29 +115,23 @@ export const FinancialLedgerCard: React.FC<FinancialLedgerCardProps> = ({
             isCurrency
             prefix={currencySymbol}
             style={[
-              styles.heroAmount,
+              typography.heroValue,
               {
-                color: isFullyPaid
-                  ? '#059669'
-                  : isDark
-                  ? colors.gold[400]
-                  : '#8E6227',
+                fontSize: 22,
+                color: isFullyPaid ? t.emeraldText : t.goldText,
               },
             ]}
           />
         </View>
       </View>
-    </View>
+    </AppCard>
   );
 };
 
 const styles = StyleSheet.create({
   ledgerCard: {
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 16,
-    gap: 4,
-    marginTop: 8,
+    gap: spacing.xxs,
+    marginTop: spacing.sm,
   },
   lineItem: {
     flexDirection: 'row',
@@ -174,64 +140,23 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   itemLabelMuted: {
-    fontSize: 12,
-    opacity: 0.65,
-    fontWeight: '500',
     flex: 1,
-    paddingRight: 8,
-  },
-  itemValBold: {
-    fontSize: 12,
-    fontWeight: '700',
+    paddingRight: spacing.sm,
   },
   divider: {
     height: 1,
-    marginVertical: 4,
-  },
-  totalLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  totalVal: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  advanceLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#059669',
-  },
-  advanceVal: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#059669',
+    marginVertical: spacing.xxs,
   },
   dashedHeroDivider: {
-    borderTopWidth: 2,
+    borderTopWidth: 1.5,
     borderStyle: 'dashed',
-    paddingTop: 12,
-    marginTop: 8,
+    paddingTop: spacing.md,
+    marginTop: spacing.sm,
   },
   heroRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
-    gap: 8,
-  },
-  heroLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-  },
-  heroHint: {
-    fontSize: 10,
-    opacity: 0.55,
-    marginTop: 2,
-  },
-  heroAmount: {
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: -0.5,
+    gap: spacing.sm,
   },
 });

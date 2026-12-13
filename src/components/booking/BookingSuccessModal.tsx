@@ -118,10 +118,8 @@ export const BookingSuccessModal: React.FC<BookingSuccessModalProps> = ({
                 styles.modalCard,
                 {
                   transform: [{ scale: scaleAnim }, { translateY: translateYAnim }],
-                  backgroundColor: isDark ? '#1C1A17' : '#FFFFFF',
-                  borderColor: isDark
-                    ? 'rgba(214, 174, 107, 0.40)'
-                    : 'rgba(214, 174, 107, 0.45)',
+                  backgroundColor: isDark ? colors.dark.modalSurface : colors.light.modalSurface,
+                  borderColor: isDark ? colors.dark.controlBorder : colors.light.controlBorder,
                 },
               ]}
             >

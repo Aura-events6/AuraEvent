@@ -38,9 +38,14 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
 import { glassStyles } from '../../theme/glass';
-import { ScreenBackground } from '../../components/common';
+import { spacing, layout } from '../../theme/spacing';
+import { radius } from '../../theme/radius';
+import { typography } from '../../theme/typography';
+import { getGoldGlowShadow } from '../../theme/shadows';
+import { ScreenBackground, AppCard, StatusBadge, IconContainer } from '../../components/common';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   ExpenseCategory,
   ExpenseFormPayload,
@@ -68,7 +73,7 @@ export const ExpenseTrackerScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { user, hall, theme, toggleTheme } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const { width: windowWidth } = useWindowDimensions();
   const isMobile = windowWidth < 600;
@@ -435,20 +440,17 @@ export const ExpenseTrackerScreen: React.FC = () => {
         }
       >
         {/* HERO OUTFLOW & KPI CARD */}
-        <View
-          style={[
-            styles.heroCard,
-            glassStyles.getCardStyle(isDark),
-            {
-              borderColor: isDark ? 'rgba(214, 174, 107, 0.25)' : 'rgba(198, 151, 73, 0.3)',
-              backgroundColor: isDark ? 'rgba(30, 28, 26, 0.85)' : (Platform.OS === 'web' ? 'rgba(255, 255, 255, 0.85)' : '#FFFFFF'),
-            },
-          ]}
+        <AppCard
+          variant="glass"
+          padding="lg"
+          accent="gold"
+          isDark={isDark}
+          style={styles.heroCard}
         >
           {/* Top Row: Total Spend + Segmented Control */}
           <View style={styles.heroTopRow}>
             <View>
-              <Text style={[styles.heroEyebrow, { color: isDark ? colors.gold[400] : colors.gold[700] }]}>
+              <Text style={[typography.overline, { color: t.goldText }]}>
                 TOTAL HALL OUTFLOW
               </Text>
               <View style={styles.heroAmountRow}>
@@ -456,7 +458,7 @@ export const ExpenseTrackerScreen: React.FC = () => {
                   targetValue={kpis.totalSpend}
                   isCurrency
                   prefix={currencySymbol}
-                  style={[styles.heroAmountText, { color: t.text }]}
+                  style={[typography.heroValue, { color: t.text }]}
                 />
               </View>
             </View>
@@ -465,7 +467,7 @@ export const ExpenseTrackerScreen: React.FC = () => {
             <View
               style={[
                 styles.segmentedHero,
-                { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(120, 113, 108, 0.12)' },
+                { backgroundColor: t.controlSurface, borderColor: t.controlBorder, borderWidth: 1 },
               ]}
             >
               <TouchableOpacity
@@ -475,16 +477,13 @@ export const ExpenseTrackerScreen: React.FC = () => {
                 }}
                 style={[
                   styles.segmentedHeroBtn,
-                  subView === 'ledger' && [
-                    styles.segmentedHeroBtnActive,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : '#FFFFFF' },
-                  ],
+                  subView === 'ledger' && { backgroundColor: colors.gold[500] },
                 ]}
               >
                 <Text
                   style={[
-                    styles.segmentedHeroText,
-                    { color: subView === 'ledger' ? t.text : t.textMuted },
+                    typography.caption,
+                    { color: subView === 'ledger' ? colors.onGold : t.textSecondary, fontWeight: '700' },
                   ]}
                 >
                   Ledger
@@ -498,16 +497,13 @@ export const ExpenseTrackerScreen: React.FC = () => {
                 }}
                 style={[
                   styles.segmentedHeroBtn,
-                  subView === 'split' && [
-                    styles.segmentedHeroBtnActive,
-                    { backgroundColor: isDark ? 'rgba(255,255,255,0.18)' : '#FFFFFF' },
-                  ],
+                  subView === 'split' && { backgroundColor: colors.gold[500] },
                 ]}
               >
                 <Text
                   style={[
-                    styles.segmentedHeroText,
-                    { color: subView === 'split' ? t.text : t.textMuted },
+                    typography.caption,
+                    { color: subView === 'split' ? colors.onGold : t.textSecondary, fontWeight: '700' },
                   ]}
                 >
                   Split
@@ -517,13 +513,13 @@ export const ExpenseTrackerScreen: React.FC = () => {
           </View>
 
           {/* Bottom Row: Paid Out & Vendor Dues */}
-          <View style={[styles.heroBottomGrid, { borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(198,151,73,0.15)' }]}>
+          <View style={[styles.heroBottomGrid, { borderTopColor: t.divider }]}>
             <View style={styles.heroStatCol}>
               <View style={styles.statLabelRow}>
-                <View style={[styles.dotIndicator, { backgroundColor: '#10B981' }]} />
-                <Text style={[styles.statLabel, { color: t.textMuted }]}>PAID OUT</Text>
+                <View style={[styles.dotIndicator, { backgroundColor: t.emeraldText }]} />
+                <Text style={[typography.overline, { color: t.textMuted }]}>PAID OUT</Text>
               </View>
-              <Text style={[styles.statValue, { color: isDark ? '#34D399' : '#047857' }]}>
+              <Text style={[typography.kpiValueCompact, { color: t.emeraldText }]}>
                 {currencySymbol}{kpis.paidSpend.toLocaleString('en-IN')}
               </Text>
             </View>
@@ -533,18 +529,21 @@ export const ExpenseTrackerScreen: React.FC = () => {
                 LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
                 setStatusFilter(prev => (prev === 'Pending' ? 'ALL' : 'Pending'));
               }}
-              style={[styles.heroStatCol, { borderLeftWidth: 1, borderLeftColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(198,151,73,0.15)', paddingLeft: 14 }]}
+              style={[styles.heroStatCol, { borderLeftWidth: 1, borderLeftColor: t.divider, paddingLeft: 14 }]}
             >
               <View style={styles.statLabelRow}>
-                <View style={[styles.dotIndicator, { backgroundColor: '#EF4444' }]} />
-                <Text style={[styles.statLabel, { color: t.textMuted }]}>VENDOR DUES</Text>
+                <View style={[styles.dotIndicator, { backgroundColor: t.roseText }]} />
+                <Text style={[typography.overline, { color: t.textMuted }]}>VENDOR DUES</Text>
                 {kpis.pendingCount > 0 && (
-                  <View style={[styles.pendingBadge, { backgroundColor: 'rgba(239, 68, 68, 0.15)' }]}>
-                    <Text style={styles.pendingBadgeText}>{kpis.pendingCount}</Text>
-                  </View>
+                  <StatusBadge
+                    label={String(kpis.pendingCount)}
+                    variant="rose"
+                    size="sm"
+                    isDark={isDark}
+                  />
                 )}
               </View>
-              <Text style={[styles.statValue, { color: isDark ? '#F87171' : '#DC2626' }]}>
+              <Text style={[typography.kpiValueCompact, { color: t.roseText }]}>
                 {currencySymbol}{kpis.pendingSpend.toLocaleString('en-IN')}
               </Text>
             </TouchableOpacity>
@@ -629,7 +628,7 @@ export const ExpenseTrackerScreen: React.FC = () => {
               </View>
             </View>
           )}
-        </View>
+        </AppCard>
 
         {/* FILTER PILLS & SEARCH ROW */}
         <View style={styles.filterRow}>
@@ -785,8 +784,8 @@ export const ExpenseTrackerScreen: React.FC = () => {
             style={[
               styles.searchBarWrap,
               {
-                backgroundColor: isDark ? '#1E1C1A' : '#FFFFFF',
-                borderColor: isDark ? 'rgba(214, 174, 107, 0.25)' : 'rgba(198, 151, 73, 0.25)',
+                backgroundColor: t.controlSurface,
+                borderColor: t.controlBorder,
               },
             ]}
           >
@@ -874,15 +873,7 @@ export const ExpenseTrackerScreen: React.FC = () => {
                 </View>
 
                 {/* INSET GROUPED CARD */}
-                <View
-                  style={[
-                    styles.groupedCard,
-                    {
-                      backgroundColor: isDark ? 'rgba(30, 28, 26, 0.95)' : (Platform.OS === 'web' ? 'rgba(255, 255, 255, 0.95)' : '#FFFFFF'),
-                      borderColor: isDark ? 'rgba(214, 174, 107, 0.16)' : 'rgba(198, 151, 73, 0.16)',
-                    },
-                  ]}
-                >
+                <AppCard variant="glass" padding="none" isDark={isDark} style={styles.groupedCard}>
                   {group.items.map((item, idx) => {
                     const meta = EXPENSE_CATEGORIES_META[item.category] || {
                       short: item.category,
@@ -907,25 +898,16 @@ export const ExpenseTrackerScreen: React.FC = () => {
                           style={styles.expenseRow}
                         >
                           {/* Category Emblem */}
-                          <View
-                            style={[
-                              styles.catEmblem,
-                              {
-                                backgroundColor: isDark
-                                  ? 'rgba(214, 174, 107, 0.12)'
-                                  : 'rgba(198, 151, 73, 0.12)',
-                              },
-                            ]}
-                          >
-                            {getCategoryIcon(item.category, 16, isDark ? colors.gold[400] : colors.gold[600])}
-                          </View>
+                          <IconContainer variant="gold" size="sm" isDark={isDark} style={styles.catEmblem}>
+                            {getCategoryIcon(item.category, 16, t.goldText)}
+                          </IconContainer>
 
                           {/* Reason & Subtitle */}
                           <View style={styles.expenseTextWrap}>
-                            <Text numberOfLines={1} style={[styles.expenseTitle, { color: t.text }]}>
+                            <Text numberOfLines={1} style={[typography.cardTitle, { color: t.text }]}>
                               {item.title}
                             </Text>
-                            <Text numberOfLines={1} style={[styles.expenseSubtitle, { color: t.textMuted }]}>
+                            <Text numberOfLines={1} style={[typography.caption, { color: t.textMuted, marginTop: 1, fontWeight: '500' }]}>
                               {subtitle}
                               {item.payee_name ? ` • ${item.payee_name}` : ''}
                             </Text>
@@ -933,16 +915,16 @@ export const ExpenseTrackerScreen: React.FC = () => {
 
                           {/* Amount & Status */}
                           <View style={styles.expenseAmountWrap}>
-                            <Text style={[styles.expenseAmountText, { color: t.text }]}>
+                            <Text style={[typography.cardTitle, { color: t.text, fontVariant: ['tabular-nums'] }]}>
                               {currencySymbol}{item.amount.toLocaleString('en-IN')}
                             </Text>
                             {isPending && (
                               <TouchableOpacity
                                 onPress={() => handleSettlePending(item)}
-                                style={styles.pendingTagBtn}
+                                style={[styles.pendingTagBtn, { backgroundColor: t.rosePillBg }]}
                                 hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                               >
-                                <Text style={styles.pendingTagText}>Unpaid (Tap to Pay)</Text>
+                                <Text style={[typography.micro, { color: t.roseText }]}>Unpaid (Tap to Pay)</Text>
                               </TouchableOpacity>
                             )}
                           </View>
@@ -953,21 +935,12 @@ export const ExpenseTrackerScreen: React.FC = () => {
                         </TouchableOpacity>
 
                         {!isLast && (
-                          <View
-                            style={[
-                              styles.rowDivider,
-                              {
-                                backgroundColor: isDark
-                                  ? 'rgba(214, 174, 107, 0.1)'
-                                  : 'rgba(198, 151, 73, 0.1)',
-                              },
-                            ]}
-                          />
+                          <View style={[styles.rowDivider, { backgroundColor: t.divider }]} />
                         )}
                       </React.Fragment>
                     );
                   })}
-                </View>
+                </AppCard>
               </View>
             ))}
           </View>
@@ -979,10 +952,17 @@ export const ExpenseTrackerScreen: React.FC = () => {
         <TouchableOpacity
           onPress={openNewExpenseSheet}
           activeOpacity={0.88}
-          style={[styles.fabBtn, { backgroundColor: colors.gold[500] }]}
+          style={[getGoldGlowShadow(), { borderRadius: radius.full, overflow: 'hidden' }]}
         >
-          <Plus size={18} color="#FFFFFF" strokeWidth={2.8} />
-          <Text style={styles.fabText}>Record Hall Expense</Text>
+          <LinearGradient
+            colors={isDark ? colors.goldGradientDark : colors.goldGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.fabBtn}
+          >
+            <Plus size={18} color={colors.onGold} strokeWidth={2.8} />
+            <Text style={[typography.buttonCompact, { color: colors.onGold }]}>Record Hall Expense</Text>
+          </LinearGradient>
         </TouchableOpacity>
       </View>
 
@@ -1094,15 +1074,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   heroCard: {
-    borderRadius: 26,
-    padding: 18,
-    borderWidth: 1,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 3,
+    borderRadius: radius.xl,
+    marginBottom: spacing.lg,
   },
   heroTopRow: {
     flexDirection: 'row',

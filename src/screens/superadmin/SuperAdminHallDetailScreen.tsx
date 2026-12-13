@@ -35,7 +35,8 @@ import {
 } from 'lucide-react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
+import { ScreenBackground } from '../../components/common';
 import { glassStyles } from '../../theme/glass';
 import { motionTokens } from '../../theme/motion';
 import { updateHallSubscription } from '../../services/superadminService';
@@ -51,7 +52,7 @@ export const SuperAdminHallDetailScreen: React.FC = () => {
   const route = useRoute<RouteProp<{ params: HallDetailRouteParams }, 'params'>>();
   const { theme, enterSupportMode } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const [currentHall, setCurrentHall] = useState<SuperAdminHallItem>(route.params.hall);
   const [isExempt, setIsExempt] = useState<boolean>(currentHall.is_subscription_exempt);
@@ -208,8 +209,9 @@ export const SuperAdminHallDetailScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: t.background }]}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       {/* Screen Header */}
       <View style={styles.header}>
@@ -503,7 +505,8 @@ export const SuperAdminHallDetailScreen: React.FC = () => {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 };
 

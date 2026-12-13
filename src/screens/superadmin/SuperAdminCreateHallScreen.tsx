@@ -33,7 +33,8 @@ import {
 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
+import { ScreenBackground } from '../../components/common';
 import { glassStyles } from '../../theme/glass';
 import { motionTokens } from '../../theme/motion';
 import { superAdminCreateHall } from '../../services/superadminService';
@@ -45,7 +46,7 @@ export const SuperAdminCreateHallScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { theme } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   // Form State
   const [hallName, setHallName] = useState('');
@@ -150,8 +151,9 @@ export const SuperAdminCreateHallScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: t.background }]}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       {/* Screen Header */}
       <View style={styles.header}>
@@ -468,7 +470,8 @@ export const SuperAdminCreateHallScreen: React.FC = () => {
         rawPassword={ownerPassword}
         isDark={isDark}
       />
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 };
 

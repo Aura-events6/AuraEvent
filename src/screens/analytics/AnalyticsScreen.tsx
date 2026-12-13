@@ -17,7 +17,10 @@ import {
 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { getThemeColors, colors } from '../../theme/colors';
+import { spacing, layout } from '../../theme/spacing';
+import { radius } from '../../theme/radius';
+import { typography } from '../../theme/typography';
 import {
   DateRangeSelector,
   AnalyticsMetricCard,
@@ -31,13 +34,13 @@ import {
   AnalyticsDateRange,
   HallAnalyticsData,
 } from '../../types/analytics';
-import { ScreenBackground } from '../../components/common';
+import { ScreenBackground, AppHeader, SectionHeader, AppCard, IconContainer } from '../../components/common';
 
 export const AnalyticsScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { hall, user, theme } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   // Security Check: Owner or Screen Access to Analytics
   const isOwner = user?.role === 'owner' || user?.role === 'superadmin';
@@ -98,38 +101,28 @@ export const AnalyticsScreen: React.FC = () => {
             barStyle={isDark ? 'light-content' : 'dark-content'}
           />
           <View style={styles.restrictedContainer}>
-            <View
-              style={[
-                styles.lockIconWrap,
-                {
-                  backgroundColor: isDark
-                    ? 'rgba(239, 68, 68, 0.15)'
-                    : 'rgba(220, 38, 38, 0.1)',
-                },
-              ]}
-            >
-              <ShieldAlert
-                size={48}
-                color={isDark ? colors.status.danger.dark : colors.status.danger.light}
-              />
-            </View>
-            <Text style={[styles.restrictedTitle, { color: t.text }]}>
-              Restricted Access
-            </Text>
-            <Text style={[styles.restrictedSub, { color: t.textMuted }]}>
-              Executive financial intelligence and business reports are restricted to
-              hall owners and authorized managers.
-            </Text>
-            <Pressable
-              style={({ pressed }) => [
-                styles.backHomeBtn,
-                { backgroundColor: colors.gold[500], transform: [{ scale: pressed ? 0.95 : 1 }] },
-              ]}
-              onPress={() => navigation.goBack()}
-              accessibilityRole="button"
-            >
-              <Text style={styles.backHomeBtnText}>Go Back</Text>
-            </Pressable>
+            <AppCard variant="glass" padding="lg" accent="rose" isDark={isDark} style={styles.restrictedCard}>
+              <IconContainer variant="rose" size="lg" isDark={isDark} style={styles.lockIconWrap}>
+                <ShieldAlert size={28} color={t.roseText} />
+              </IconContainer>
+              <Text style={[typography.screenTitle, { color: t.text, textAlign: 'center' }]}>
+                Restricted Access
+              </Text>
+              <Text style={[typography.body, { color: t.textMuted, textAlign: 'center' }]}>
+                Executive financial intelligence and business reports are restricted to
+                hall owners and authorized managers.
+              </Text>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.backHomeBtn,
+                  { backgroundColor: colors.gold[500], transform: [{ scale: pressed ? 0.965 : 1 }] },
+                ]}
+                onPress={() => navigation.goBack()}
+                accessibilityRole="button"
+              >
+                <Text style={[typography.buttonPrimary, { color: colors.onGold }]}>Go Back</Text>
+              </Pressable>
+            </AppCard>
           </View>
         </SafeAreaView>
       </ScreenBackground>
@@ -144,44 +137,17 @@ export const AnalyticsScreen: React.FC = () => {
         />
 
       {/* Screen Header */}
-      <View
-        style={[
-          styles.headerBar,
-          {
-            borderBottomColor: t.cardBorder,
-            backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.8)',
-          },
-        ]}
-      >
-        <Pressable
-          onPress={() => navigation.goBack()}
-          style={({ pressed }) => [
-            styles.backBtn,
-            {
-              backgroundColor: isDark ? colors.dark.card : colors.light.card,
-              transform: [{ scale: pressed ? 0.92 : 1 }],
-            },
-          ]}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-        >
-          <ArrowLeft size={20} color={t.text} />
-        </Pressable>
-
-        <View style={styles.headerTitleWrap}>
-          <View style={styles.headerTitleRow}>
-            <Crown size={16} color={colors.gold[500]} />
-            <Text style={[styles.headerTitle, { color: t.text }]}>
-              Owner Analytics
-            </Text>
-          </View>
-          <Text style={[styles.headerSub, { color: t.textSubtle }]} numberOfLines={1}>
-            {hall?.name || 'Aura Executive'}
-          </Text>
-        </View>
-
-        <View style={{ width: 40 }} />
-      </View>
+      <AppHeader
+        title="Owner Analytics"
+        subtitle={hall?.name || 'Aura Executive'}
+        onBack={() => navigation.goBack()}
+        isDark={isDark}
+        rightActions={
+          <IconContainer variant="gold" size="sm" isDark={isDark}>
+            <Crown size={16} color={t.goldText} />
+          </IconContainer>
+        }
+      />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -211,19 +177,14 @@ export const AnalyticsScreen: React.FC = () => {
         ) : data ? (
           <>
             {/* Executive Cards Section */}
-            <View style={styles.sectionHeader}>
-              <Text
-                style={[
-                  styles.sectionTitle,
-                  { color: isDark ? colors.gold[400] : colors.gold[700] },
-                ]}
-              >
-                EXECUTIVE SUMMARY
-              </Text>
-              <Text style={[styles.periodBadge, { color: t.textMuted }]}>
-                {currentRange.label}
-              </Text>
-            </View>
+            <SectionHeader
+              title="EXECUTIVE SUMMARY"
+              badgeLabel={currentRange.label}
+              badgeVariant="gold"
+              uppercase
+              isDark={isDark}
+              style={{ marginTop: spacing.lg }}
+            />
 
             <View style={styles.cardsGrid}>
               {/* Card 1: Contract Expected */}
@@ -406,35 +367,23 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 36,
-    gap: 14,
+    paddingHorizontal: spacing.xxl,
+  },
+  restrictedCard: {
+    width: '100%',
+    maxWidth: 380,
+    alignItems: 'center',
+    gap: spacing.md,
   },
   lockIconWrap: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
-  },
-  restrictedTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-  },
-  restrictedSub: {
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 22,
+    marginBottom: spacing.xs,
   },
   backHomeBtn: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginTop: 12,
-  },
-  backHomeBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#000',
+    paddingHorizontal: spacing.xxl,
+    paddingVertical: spacing.md,
+    borderRadius: radius.md,
+    minHeight: layout.touchTargetMin,
+    justifyContent: 'center',
+    marginTop: spacing.sm,
   },
 });

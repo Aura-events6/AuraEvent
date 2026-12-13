@@ -25,7 +25,8 @@ import {
   Lock,
 } from 'lucide-react-native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
+import { ScreenBackground } from '../../components/common';
 import { glassStyles } from '../../theme/glass';
 import { motionTokens } from '../../theme/motion';
 import { GoldSwitch, RoleBadge } from '../../components';
@@ -33,7 +34,7 @@ import { GoldSwitch, RoleBadge } from '../../components';
 export const SuperAdminSettingsScreen: React.FC = () => {
   const { user, theme, toggleTheme, lockApp, logout } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const { width: windowWidth } = useWindowDimensions();
   const isMobile = windowWidth < 600;
@@ -46,8 +47,9 @@ export const SuperAdminSettingsScreen: React.FC = () => {
     .toUpperCase();
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: t.background }]}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       {/* Screen Header */}
       <View
@@ -289,7 +291,8 @@ export const SuperAdminSettingsScreen: React.FC = () => {
           </Pressable>
         </View>
       </ScrollView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 };
 

@@ -64,9 +64,9 @@ export const SkeletonShimmer: React.FC<SkeletonShimmerProps> = ({
         <LinearGradient
           colors={[
             'transparent',
-            'rgba(229, 184, 66, 0.18)',
-            'rgba(255, 215, 0, 0.28)',
-            'rgba(229, 184, 66, 0.18)',
+            'rgba(229, 198, 135, 0.14)',
+            'rgba(214, 174, 107, 0.24)',
+            'rgba(229, 198, 135, 0.14)',
             'transparent',
           ]}
           start={{ x: 0, y: 0.5 }}

@@ -25,8 +25,10 @@ import {
 } from 'lucide-react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
-import { glassStyles } from '../../theme/glass';
+import { colors, getThemeColors } from '../../theme/colors';
+import { spacing, layout } from '../../theme/spacing';
+import { radius } from '../../theme/radius';
+import { typography } from '../../theme/typography';
 import { AuthInput } from '../../components/AuthInput';
 import {
   KhatabookSummaryHeader,
@@ -41,7 +43,7 @@ import {
 } from '../../services/khatabookService';
 import { generateAndShareInvoicePdf } from '../../services/pdfService';
 import { KhatabookDueItem, KhatabookFilter } from '../../types/khatabook';
-import { ScreenBackground } from '../../components/common';
+import { ScreenBackground, AppHeader, AppCard, IconContainer } from '../../components/common';
 
 type KhatabookRouteParams = {
   initialFilter?: KhatabookFilter;
@@ -52,7 +54,7 @@ export const KhatabookScreen: React.FC = () => {
   const route = useRoute<RouteProp<{ params: KhatabookRouteParams }, 'params'>>();
   const { user, hall, theme, logout } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const currencySymbol = hall?.currency_symbol || '₹';
 
@@ -197,42 +199,12 @@ export const KhatabookScreen: React.FC = () => {
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       {/* Top Header */}
-      <View
-        style={[
-          styles.header,
-          {
-            borderBottomColor: isDark
-              ? 'rgba(255, 255, 255, 0.08)'
-              : 'rgba(0, 0, 0, 0.06)',
-          },
-        ]}
-      >
-        <Pressable
-          onPress={() => navigation.goBack()}
-          style={({ pressed }) => [
-            styles.backButton,
-            {
-              backgroundColor: isDark
-                ? 'rgba(255, 255, 255, 0.08)'
-                : 'rgba(0, 0, 0, 0.06)',
-              transform: [{ scale: pressed ? 0.92 : 1 }],
-            },
-          ]}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <ArrowLeft size={20} color={t.text} />
-        </Pressable>
-
-        <View style={styles.headerTitleContainer}>
-          <Text style={[styles.headerTitle, { color: t.text }]}>
-            Khatabook
-          </Text>
-          <Text style={[styles.headerSubtitle, { color: t.textMuted }]}>
-            Customer Dues & Balance Recovery
-          </Text>
-        </View>
-      </View>
+      <AppHeader
+        title="Khatabook"
+        subtitle="Customer Dues & Balance Recovery"
+        onBack={() => navigation.goBack()}
+        isDark={isDark}
+      />
 
       {/* Main Content List */}
       {loading ? (
@@ -304,19 +276,21 @@ export const KhatabookScreen: React.FC = () => {
             />
           )}
           ListEmptyComponent={
-            <View style={[styles.emptyContainer, glassStyles.getCardStyle(isDark)]}>
-              <CheckCircle2 size={36} color="#10B981" />
-              <Text style={[styles.emptyTitle, { color: t.text }]}>
+            <AppCard variant="glass" padding="lg" isDark={isDark} style={styles.emptyContainer}>
+              <IconContainer variant="emerald" size="lg" isDark={isDark}>
+                <CheckCircle2 size={24} color={t.emeraldText} />
+              </IconContainer>
+              <Text style={[typography.screenTitle, { color: t.text, marginTop: spacing.xs }]}>
                 {searchQuery
                   ? 'No matching dues found'
                   : 'All dues collected!'}
               </Text>
-              <Text style={[styles.emptySubtitle, { color: t.textMuted }]}>
+              <Text style={[typography.subtitle, { color: t.textMuted, textAlign: 'center' }]}>
                 {searchQuery
                   ? 'Try searching with a different name, phone, or bill number.'
                   : 'There are no outstanding balances in this category.'}
               </Text>
-            </View>
+            </AppCard>
           }
         />
       )}

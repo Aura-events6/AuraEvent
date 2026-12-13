@@ -8,7 +8,10 @@ import {
   TextInputProps,
 } from 'react-native';
 import { Eye, EyeOff, X } from 'lucide-react-native';
-import { colors } from '../theme/colors';
+import { colors, getThemeColors } from '../theme/colors';
+import { radius } from '../theme/radius';
+import { spacing, layout } from '../theme/spacing';
+import { typography } from '../theme/typography';
 import { useAuth } from '../context/AuthContext';
 
 interface AuthInputProps extends TextInputProps {
@@ -36,42 +39,45 @@ export const AuthInput: React.FC<AuthInputProps> = ({
 }) => {
   const { theme } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(!isPassword);
 
-  const inputTextColor = t.text;
   const computedPlaceholderColor = placeholderTextColor ?? t.textSubtle;
-  const iconColor = isDark ? '#A1A1AA' : '#78716C';
+  const iconColor = t.textMuted;
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.label, { color: isDark ? '#D4D4D8' : '#44403C' }]}>{label}</Text>
+      {Boolean(label) && (
+        <Text style={[typography.subtitle, styles.label, { color: t.textSecondary }]}>
+          {label}
+        </Text>
+      )}
       <View
         style={[
           styles.inputWrapper,
           {
-            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.85)',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(198, 151, 73, 0.28)',
+            backgroundColor: t.controlSurface,
+            borderColor: t.controlBorder,
           },
           isFocused && {
-            borderColor: colors.gold[500],
-            backgroundColor: isDark ? 'rgba(229, 184, 66, 0.08)' : 'rgba(198, 151, 73, 0.10)',
+            borderColor: t.focusBorder,
+            backgroundColor: isDark ? colors.dark.accentBg : t.controlSurface,
           },
-          Boolean(error) && styles.inputWrapperError,
+          Boolean(error) && { borderColor: t.roseText },
         ]}
       >
         {Boolean(leftIcon) && <View style={styles.leftIconSlot}>{leftIcon}</View>}
 
         <TextInput
-          style={[styles.input, { color: inputTextColor }, style]}
+          style={[styles.input, { color: t.text }, style]}
           value={value}
           placeholderTextColor={computedPlaceholderColor}
           secureTextEntry={isPassword && !showPassword}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          selectionColor={colors.gold[500]}
+          selectionColor={t.focusBorder}
           {...rest}
         />
 
@@ -103,51 +109,46 @@ export const AuthInput: React.FC<AuthInputProps> = ({
           </TouchableOpacity>
         )}
       </View>
-      {Boolean(error) && <Text style={styles.errorText}>{error}</Text>}
+      {Boolean(error) && (
+        <Text style={[typography.caption, styles.errorText, { color: t.roseText }]}>
+          {error}
+        </Text>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 16,
+    marginBottom: spacing.lg,
     width: '100%',
   },
   label: {
-    fontSize: 13,
     fontWeight: '600',
-    marginBottom: 6,
-    letterSpacing: 0.2,
+    marginBottom: spacing.xs,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1.2,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    minHeight: 52,
-  },
-  inputWrapperError: {
-    borderColor: '#EF4444',
+    borderWidth: 1.5,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.base,
+    minHeight: layout.touchTargetMin + 6,
   },
   leftIconSlot: {
-    marginRight: 10,
+    marginRight: spacing.sm + 2,
   },
   input: {
     flex: 1,
-    fontSize: 15,
-    paddingVertical: 12,
+    fontSize: 14,
+    fontWeight: '500',
+    paddingVertical: spacing.md,
   },
   rightIconButton: {
-    padding: 6,
-    marginLeft: 6,
+    padding: spacing.xs,
+    marginLeft: spacing.xs,
   },
   errorText: {
-    color: '#EF4444',
-    fontSize: 12,
-    marginTop: 4,
-    fontWeight: '500',
+    marginTop: spacing.xxs,
   },
 });
-
-

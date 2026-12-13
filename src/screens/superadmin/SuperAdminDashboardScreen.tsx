@@ -34,8 +34,12 @@ import {
 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
 import { glassStyles } from '../../theme/glass';
+import { spacing, layout } from '../../theme/spacing';
+import { radius } from '../../theme/radius';
+import { typography } from '../../theme/typography';
+import { ScreenBackground, AppCard, KPICard, SectionHeader, StatusBadge, IconContainer } from '../../components/common';
 import { motionTokens } from '../../theme/motion';
 import {
   fetchPlatformMetrics,
@@ -48,7 +52,7 @@ export const SuperAdminDashboardScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { user, theme, toggleTheme, logout } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const { width: windowWidth } = useWindowDimensions();
   const isMobile = windowWidth < 600;
@@ -83,8 +87,9 @@ export const SuperAdminDashboardScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: t.background }]}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       {/* Operator Header */}
       <View
@@ -108,10 +113,8 @@ export const SuperAdminDashboardScreen: React.FC = () => {
             </LinearGradient>
             <View style={styles.brandTextCol}>
               <View style={styles.titleWithLive}>
-                <Text style={[styles.headerTitle, { color: t.text }]}>Operator Console</Text>
-                <View style={styles.operatorBadge}>
-                  <Text style={styles.operatorBadgeText}>SUPERADMIN</Text>
-                </View>
+                <Text style={[typography.screenTitle, { color: t.text, fontSize: 16 }]}>Operator Console</Text>
+                <StatusBadge label="SUPERADMIN" variant="gold" size="sm" isDark={isDark} />
               </View>
               <Text style={[styles.headerSubtitle, { color: t.textMuted }]}>
                 Aura Multi-Tenant Master Back-Office
@@ -192,9 +195,11 @@ export const SuperAdminDashboardScreen: React.FC = () => {
         )}
 
         {/* 1. Global Platform Metric Cards (Live PostgreSQL) */}
-        <Text style={[styles.sectionHeading, { color: t.textMuted }]}>
-          PLATFORM REVENUE & OCCUPANCY
-        </Text>
+        <SectionHeader
+          title="PLATFORM REVENUE & OCCUPANCY"
+          uppercase
+          isDark={isDark}
+        />
 
         {loading && !metrics ? (
           <View style={styles.loadingBox}>
@@ -247,172 +252,151 @@ export const SuperAdminDashboardScreen: React.FC = () => {
         )}
 
         {/* 2. Platform Status Distribution Grid */}
-        <Text style={[styles.sectionHeading, { color: t.textMuted, marginTop: 14 }]}>
-          TENANT STATUS DISTRIBUTION
-        </Text>
+        <SectionHeader
+          title="TENANT STATUS DISTRIBUTION"
+          uppercase
+          isDark={isDark}
+          style={{ marginTop: spacing.base }}
+        />
 
-        <View style={styles.distributionRow}>
-          <Pressable
+        <View style={styles.distributionGrid}>
+          <KPICard
+            label="Trial Halls"
+            value={String(metrics?.trial_halls ?? '—')}
+            icon={Clock}
+            variant="gold"
+            size="sm"
+            isDark={isDark}
             onPress={() => navigation.navigate('SuperAdminDirectory', { initialStatus: 'trial' })}
-            style={({ pressed }) => [
-              styles.distCard,
-              glassStyles.getCardStyle(isDark),
-              { transform: [{ scale: pressed ? 0.95 : 1 }] },
-            ]}
-          >
-            <View style={styles.distTop}>
-              <Clock size={14} color={isDark ? colors.gold[400] : colors.gold[600]} />
-              <Text style={[styles.distCount, { color: t.text }]}>
-                {metrics?.trial_halls ?? '—'}
-              </Text>
-            </View>
-            <Text style={[styles.distLabel, { color: t.textMuted }]}>Trial Halls</Text>
-          </Pressable>
+            style={styles.distCell}
+          />
 
-          <Pressable
+          <KPICard
+            label="Grace Period"
+            value={String(metrics?.grace_halls ?? '—')}
+            icon={AlertTriangle}
+            variant="amber"
+            size="sm"
+            accentBorder={Boolean(metrics?.grace_halls)}
+            isDark={isDark}
             onPress={() => navigation.navigate('SuperAdminDirectory', { initialStatus: 'grace_period' })}
-            style={({ pressed }) => [
-              styles.distCard,
-              glassStyles.getCardStyle(isDark),
-              { transform: [{ scale: pressed ? 0.95 : 1 }] },
-            ]}
-          >
-            <View style={styles.distTop}>
-              <AlertTriangle size={14} color={colors.status.warning.light} />
-              <Text style={[styles.distCount, { color: colors.status.warning.light }]}>
-                {metrics?.grace_halls ?? '—'}
-              </Text>
-            </View>
-            <Text style={[styles.distLabel, { color: t.textMuted }]}>Grace Period</Text>
-          </Pressable>
+            style={styles.distCell}
+          />
 
-          <Pressable
+          <KPICard
+            label="Expiring Soon"
+            value={String(metrics?.expiring_soon ?? '—')}
+            icon={Clock}
+            variant="amber"
+            size="sm"
+            accentBorder={Boolean(metrics?.expiring_soon)}
+            isDark={isDark}
             onPress={() => navigation.navigate('SuperAdminDirectory', { initialStatus: 'all' })}
-            style={({ pressed }) => [
-              styles.distCard,
-              glassStyles.getCardStyle(isDark),
-              { transform: [{ scale: pressed ? 0.95 : 1 }] },
-            ]}
-          >
-            <View style={styles.distTop}>
-              <Clock size={14} color="#F59E0B" />
-              <Text style={[styles.distCount, { color: '#F59E0B' }]}>
-                {metrics?.expiring_soon ?? '—'}
-              </Text>
-            </View>
-            <Text style={[styles.distLabel, { color: t.textMuted }]}>Expiring Soon</Text>
-          </Pressable>
+            style={styles.distCell}
+          />
 
-          <Pressable
+          <KPICard
+            label="Suspended"
+            value={String(metrics?.suspended_halls ?? '—')}
+            icon={AlertTriangle}
+            variant="rose"
+            size="sm"
+            accentBorder={Boolean(metrics?.suspended_halls)}
+            isDark={isDark}
             onPress={() => navigation.navigate('SuperAdminDirectory', { initialStatus: 'suspended' })}
-            style={({ pressed }) => [
-              styles.distCard,
-              glassStyles.getCardStyle(isDark),
-              { transform: [{ scale: pressed ? 0.95 : 1 }] },
-            ]}
-          >
-            <View style={styles.distTop}>
-              <AlertTriangle size={14} color={colors.status.danger.light} />
-              <Text style={[styles.distCount, { color: colors.status.danger.light }]}>
-                {metrics?.suspended_halls ?? '—'}
-              </Text>
-            </View>
-            <Text style={[styles.distLabel, { color: t.textMuted }]}>Suspended</Text>
-          </Pressable>
+            style={styles.distCell}
+          />
         </View>
 
         {/* 3. Primary Operator Action Cards */}
-        <Text style={[styles.sectionHeading, { color: t.textMuted, marginTop: 18 }]}>
-          OPERATOR ACTIONS
-        </Text>
+        <SectionHeader
+          title="OPERATOR ACTIONS"
+          uppercase
+          isDark={isDark}
+          style={{ marginTop: spacing.lg }}
+        />
 
         {/* Action 1: Provision New Hall (Bypass Mode) */}
-        <Pressable
+        <AppCard
+          variant="glass"
+          padding="md"
+          isDark={isDark}
           onPress={() => navigation.navigate('SuperAdminProvision')}
-          style={({ pressed }) => [
-            styles.actionBanner,
-            glassStyles.getCardStyle(isDark),
-            { transform: [{ scale: pressed ? 0.965 : 1 }] },
-          ]}
-          accessibilityRole="button"
           accessibilityLabel="Provision new function hall"
         >
-          <LinearGradient
-            colors={colors.goldGradient}
-            style={styles.actionIconBox}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-          >
-            <PlusCircle size={24} color="#FFFFFF" strokeWidth={2.4} />
-          </LinearGradient>
+          <View style={styles.actionBannerInner}>
+            <IconContainer variant="goldGradient" size="lg" isDark={isDark}>
+              <PlusCircle size={22} color={colors.onGold} strokeWidth={2.4} />
+            </IconContainer>
 
-          <View style={styles.actionTextCol}>
-            <View style={styles.actionHeaderRow}>
-              <Text style={[styles.actionTitle, { color: t.text }]}>
-                Provision New Function Hall
-              </Text>
-              <View style={styles.bypassPill}>
-                <Sparkles size={10} color="#10B981" />
-                <Text style={styles.bypassPillText}>BYPASS MODE</Text>
+            <View style={styles.actionTextCol}>
+              <View style={styles.actionHeaderRow}>
+                <Text style={[typography.cardTitle, { color: t.text, flexShrink: 1 }]}>
+                  Provision New Function Hall
+                </Text>
+                <StatusBadge
+                  label="BYPASS MODE"
+                  variant="emerald"
+                  size="sm"
+                  icon={<Sparkles size={10} color={t.emeraldText} />}
+                  isDark={isDark}
+                />
               </View>
+              <Text style={[typography.caption, { color: t.textMuted, fontWeight: '500' }]}>
+                Instantly onboard a hall with lifetime free subscription bypass and owner auth credentials.
+              </Text>
             </View>
-            <Text style={[styles.actionSubtitle, { color: t.textMuted }]}>
-              Instantly onboard a hall with lifetime free subscription bypass and owner auth credentials.
-            </Text>
-          </View>
 
-          <ChevronRight size={18} color={isDark ? colors.gold[400] : colors.gold[600]} />
-        </Pressable>
+            <ChevronRight size={18} color={t.goldText} />
+          </View>
+        </AppCard>
 
         {/* Action 2: Multi-Tenant Directory */}
-        <Pressable
+        <AppCard
+          variant="glass"
+          padding="md"
+          isDark={isDark}
           onPress={() => navigation.navigate('SuperAdminDirectory')}
-          style={({ pressed }) => [
-            styles.actionBanner,
-            glassStyles.getCardStyle(isDark),
-            { marginTop: 12, transform: [{ scale: pressed ? 0.965 : 1 }] },
-          ]}
-          accessibilityRole="button"
           accessibilityLabel="Browse all halls directory"
+          style={{ marginTop: spacing.md }}
         >
-          <View
-            style={[
-              styles.actionIconBox,
-              { backgroundColor: isDark ? colors.dark.accentBg : colors.light.accentBg },
-            ]}
-          >
-            <Search size={22} color={isDark ? colors.gold[400] : colors.gold[600]} strokeWidth={2.4} />
-          </View>
+          <View style={styles.actionBannerInner}>
+            <IconContainer variant="gold" size="lg" isDark={isDark}>
+              <Search size={20} color={t.goldText} strokeWidth={2.4} />
+            </IconContainer>
 
-          <View style={styles.actionTextCol}>
-            <Text style={[styles.actionTitle, { color: t.text }]}>
-              All Halls Directory & Support
-            </Text>
-            <Text style={[styles.actionSubtitle, { color: t.textMuted }]}>
-              Search across registered halls, toggle bypass status, extend trials, or view live calendars in Support Mode.
-            </Text>
-          </View>
+            <View style={styles.actionTextCol}>
+              <Text style={[typography.cardTitle, { color: t.text, marginBottom: 3 }]}>
+                All Halls Directory & Support
+              </Text>
+              <Text style={[typography.caption, { color: t.textMuted, fontWeight: '500' }]}>
+                Search across registered halls, toggle bypass status, extend trials, or view live calendars in Support Mode.
+              </Text>
+            </View>
 
-          <ChevronRight size={18} color={isDark ? colors.gold[400] : colors.gold[600]} />
-        </Pressable>
+            <ChevronRight size={18} color={t.goldText} />
+          </View>
+        </AppCard>
 
         {/* Switch to Tenant Mode */}
-        <Pressable
+        <AppCard
+          variant="glass"
+          padding="md"
+          isDark={isDark}
           onPress={() => navigation.navigate('MainTabs')}
-          style={({ pressed }) => [
-            styles.tenantModeBtn,
-            glassStyles.getCardStyle(isDark),
-            { marginTop: 14, transform: [{ scale: pressed ? 0.965 : 1 }] },
-          ]}
+          style={{ marginTop: spacing.base }}
         >
-          <Building2 size={16} color={isDark ? colors.gold[400] : colors.gold[600]} />
-          <Text style={[styles.tenantModeText, { color: t.text }]}>
-            Switch to Tenant App Mode (Dashboard)
-          </Text>
-          <ArrowRight size={14} color={isDark ? colors.gold[400] : colors.gold[600]} />
-        </Pressable>
+          <View style={styles.tenantModeInner}>
+            <Building2 size={16} color={t.goldText} />
+            <Text style={[typography.buttonCompact, { color: t.text }]}>
+              Switch to Tenant App Mode (Dashboard)
+            </Text>
+            <ArrowRight size={14} color={t.goldText} />
+          </View>
+        </AppCard>
       </ScrollView>
     </SafeAreaView>
+  </ScreenBackground>
   );
 };
 
@@ -550,45 +534,28 @@ const styles = StyleSheet.create({
   metricsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
-  },
-  distributionRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 8,
-  },
-  distCard: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 16,
-  },
-  distTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 4,
   },
-  distCount: {
-    fontSize: 16,
-    fontWeight: '800',
+  distributionGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: spacing.md,
+    marginBottom: spacing.xs,
   },
-  distLabel: {
-    fontSize: 10,
-    fontWeight: '600',
+  distCell: {
+    width: '48.2%',
   },
-  actionBanner: {
+  actionBannerInner: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
-    borderRadius: 22,
-    gap: 14,
+    gap: spacing.base,
   },
-  actionIconBox: {
-    width: 46,
-    height: 46,
-    borderRadius: 16,
-    justifyContent: 'center',
+  tenantModeInner: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
   },
   actionTextCol: {
     flex: 1,

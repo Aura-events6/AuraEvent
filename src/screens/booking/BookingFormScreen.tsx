@@ -32,7 +32,8 @@ import {
 } from 'lucide-react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
+import { ScreenBackground } from '../../components/common';
 import {
   BookingStepIndicator,
   BookingSummaryCard,
@@ -594,12 +595,14 @@ export const BookingFormScreen: React.FC = () => {
 
   if (loadingInitial) {
     return (
-      <View style={[styles.loadingCenter, { backgroundColor: t.background }]}>
-        <ActivityIndicator size="large" color={colors.gold[500]} />
-        <Text style={[styles.loadingText, { color: t.textMuted }]}>
-          Loading booking contract...
-        </Text>
-      </View>
+      <ScreenBackground isDark={isDark}>
+        <View style={styles.loadingCenter}>
+          <ActivityIndicator size="large" color={colors.gold[500]} />
+          <Text style={[styles.loadingText, { color: t.textMuted }]}>
+            Loading booking contract...
+          </Text>
+        </View>
+      </ScreenBackground>
     );
   }
 
@@ -609,60 +612,46 @@ export const BookingFormScreen: React.FC = () => {
 
   if (!canAccessCalendar) {
     return (
-      <SafeAreaView
-        style={[
-          styles.safeArea,
-          {
-            backgroundColor: isDark ? '#111113' : '#FCFBF9',
-          },
-        ]}
-      >
-        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-        <View style={styles.accessRestrictedWrap}>
-          <View
-            style={[
-              styles.restrictedIconBox,
-              { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.15)' : '#FEE2E2' },
-            ]}
-          >
-            <ShieldAlert
-              size={44}
-              color={isDark ? colors.status.danger.dark : colors.status.danger.light}
-            />
+      <ScreenBackground isDark={isDark}>
+        <SafeAreaView style={styles.safeArea}>
+          <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+          <View style={styles.accessRestrictedWrap}>
+            <View
+              style={[
+                styles.restrictedIconBox,
+                { backgroundColor: t.rosePillBg },
+              ]}
+            >
+              <ShieldAlert size={44} color={t.roseText} />
+            </View>
+            <Text style={[styles.restrictedTitle, { color: t.text }]}>
+              Booking Creation Restricted
+            </Text>
+            <Text style={[styles.restrictedSubtitle, { color: t.textMuted }]}>
+              Your staff account does not have permission to create or modify bookings. Please contact the Hall Owner to grant access.
+            </Text>
+            <Pressable
+              style={({ pressed }) => [
+                styles.backToHomeBtn,
+                {
+                  backgroundColor: t.card,
+                  transform: [{ scale: pressed ? 0.96 : 1 }],
+                },
+              ]}
+              onPress={() => navigation.goBack()}
+            >
+              <Text style={[styles.backToHomeBtnText, { color: t.text }]}>Go Back</Text>
+            </Pressable>
           </View>
-          <Text style={[styles.restrictedTitle, { color: t.text }]}>
-            Booking Creation Restricted
-          </Text>
-          <Text style={[styles.restrictedSubtitle, { color: t.textMuted }]}>
-            Your staff account does not have permission to create or modify bookings. Please contact the Hall Owner to grant access.
-          </Text>
-          <Pressable
-            style={({ pressed }) => [
-              styles.backToHomeBtn,
-              {
-                backgroundColor: isDark ? colors.dark.card : colors.light.card,
-                transform: [{ scale: pressed ? 0.96 : 1 }],
-              },
-            ]}
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={[styles.backToHomeBtnText, { color: t.text }]}>Go Back</Text>
-          </Pressable>
-        </View>
-      </SafeAreaView>
+        </SafeAreaView>
+      </ScreenBackground>
     );
   }
 
   return (
-    <SafeAreaView
-      style={[
-        styles.safeArea,
-        {
-          backgroundColor: isDark ? '#111113' : '#FCFBF9',
-        },
-      ]}
-    >
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -1552,7 +1541,8 @@ export const BookingFormScreen: React.FC = () => {
           }}
         />
       </KeyboardAvoidingView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 };
 

@@ -20,7 +20,8 @@ import {
 } from 'lucide-react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
+import { ScreenBackground } from '../../components/common';
 import { glassStyles } from '../../theme/glass';
 import { motionTokens } from '../../theme/motion';
 import { fetchHallSupportBookings } from '../../services/superadminService';
@@ -47,7 +48,7 @@ export const SuperAdminSupportCalendarScreen: React.FC = () => {
 
   const { theme } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const { width: windowWidth } = useWindowDimensions();
   const isMobile = windowWidth < 600;
@@ -142,8 +143,9 @@ export const SuperAdminSupportCalendarScreen: React.FC = () => {
   }, [bookings]);
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: t.background }]}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       {/* SUPPORT INSPECTION BANNER */}
       <View style={styles.supportBanner}>
@@ -426,7 +428,8 @@ export const SuperAdminSupportCalendarScreen: React.FC = () => {
         onSelectMonthYear={handleSelectMonthYear}
         isDark={isDark}
       />
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 };
 

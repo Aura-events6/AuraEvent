@@ -17,13 +17,16 @@ import {
 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
+import { spacing, layout } from '../../theme/spacing';
+import { radius } from '../../theme/radius';
+import { typography } from '../../theme/typography';
 import { SearchInput } from '../../components/search/SearchInput';
 import { CustomerSearchResultCard } from '../../components/search/CustomerSearchResultCard';
 import { BookingSearchResultCard } from '../../components/search/BookingSearchResultCard';
 import { searchDirectory } from '../../services/searchService';
 import { CustomerSearchResult, BookingSearchResult } from '../../types/search';
-import { ScreenBackground } from '../../components/common';
+import { ScreenBackground, AppHeader, SectionHeader, IconContainer } from '../../components/common';
 
 type SearchFilterTab = 'all' | 'customers' | 'bookings';
 
@@ -31,7 +34,7 @@ export const SearchScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { hall, user, theme } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<SearchFilterTab>('all');
@@ -127,32 +130,11 @@ export const SearchScreen: React.FC = () => {
         />
 
       {/* Screen Header */}
-      <View
-        style={[
-          styles.headerBar,
-          {
-            borderBottomColor: t.cardBorder,
-            backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.8)',
-          },
-        ]}
-      >
-        <Pressable
-          onPress={() => navigation.goBack()}
-          style={({ pressed }) => [
-            styles.backBtn,
-            {
-              backgroundColor: isDark ? colors.dark.card : colors.light.card,
-              transform: [{ scale: pressed ? 0.92 : 1 }],
-            },
-          ]}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-        >
-          <ArrowLeft size={20} color={t.text} />
-        </Pressable>
-        <Text style={[styles.headerTitle, { color: t.text }]}>Directory Search</Text>
-        <View style={{ width: 40 }} />
-      </View>
+      <AppHeader
+        title="Directory Search"
+        onBack={() => navigation.goBack()}
+        isDark={isDark}
+      />
 
       {/* Search Input Bar */}
       <View style={styles.searchBarContainer}>
@@ -172,24 +154,24 @@ export const SearchScreen: React.FC = () => {
             styles.tabChip,
             activeTab === 'all'
               ? {
-                  backgroundColor: isDark ? colors.gold[500] : colors.gold[600],
-                  borderColor: isDark ? colors.gold[400] : colors.gold[600],
+                  backgroundColor: colors.gold[500],
+                  borderColor: colors.gold[500],
                 }
               : {
-                  backgroundColor: isDark ? colors.dark.card : colors.light.card,
-                  borderColor: t.cardBorder,
+                  backgroundColor: t.controlSurface,
+                  borderColor: t.controlBorder,
                 },
-            { transform: [{ scale: pressed ? 0.94 : 1 }] },
+            { transform: [{ scale: pressed ? 0.95 : 1 }] },
           ]}
           accessibilityRole="tab"
           accessibilityState={{ selected: activeTab === 'all' }}
         >
           <Text
             style={[
-              styles.tabChipText,
+              typography.buttonCompact,
               {
-                color: activeTab === 'all' ? '#000' : t.textMuted,
-                fontWeight: activeTab === 'all' ? '700' : '500',
+                color: activeTab === 'all' ? colors.onGold : t.textSecondary,
+                fontWeight: activeTab === 'all' ? '700' : '600',
               },
             ]}
           >
@@ -203,28 +185,28 @@ export const SearchScreen: React.FC = () => {
             styles.tabChip,
             activeTab === 'customers'
               ? {
-                  backgroundColor: isDark ? colors.gold[500] : colors.gold[600],
-                  borderColor: isDark ? colors.gold[400] : colors.gold[600],
+                  backgroundColor: colors.gold[500],
+                  borderColor: colors.gold[500],
                 }
               : {
-                  backgroundColor: isDark ? colors.dark.card : colors.light.card,
-                  borderColor: t.cardBorder,
+                  backgroundColor: t.controlSurface,
+                  borderColor: t.controlBorder,
                 },
-            { transform: [{ scale: pressed ? 0.94 : 1 }] },
+            { transform: [{ scale: pressed ? 0.95 : 1 }] },
           ]}
           accessibilityRole="tab"
           accessibilityState={{ selected: activeTab === 'customers' }}
         >
           <Users
             size={14}
-            color={activeTab === 'customers' ? '#000' : t.textMuted}
+            color={activeTab === 'customers' ? colors.onGold : t.textSecondary}
           />
           <Text
             style={[
-              styles.tabChipText,
+              typography.buttonCompact,
               {
-                color: activeTab === 'customers' ? '#000' : t.textMuted,
-                fontWeight: activeTab === 'customers' ? '700' : '500',
+                color: activeTab === 'customers' ? colors.onGold : t.textSecondary,
+                fontWeight: activeTab === 'customers' ? '700' : '600',
               },
             ]}
           >
@@ -238,28 +220,28 @@ export const SearchScreen: React.FC = () => {
             styles.tabChip,
             activeTab === 'bookings'
               ? {
-                  backgroundColor: isDark ? colors.gold[500] : colors.gold[600],
-                  borderColor: isDark ? colors.gold[400] : colors.gold[600],
+                  backgroundColor: colors.gold[500],
+                  borderColor: colors.gold[500],
                 }
               : {
-                  backgroundColor: isDark ? colors.dark.card : colors.light.card,
-                  borderColor: t.cardBorder,
+                  backgroundColor: t.controlSurface,
+                  borderColor: t.controlBorder,
                 },
-            { transform: [{ scale: pressed ? 0.94 : 1 }] },
+            { transform: [{ scale: pressed ? 0.95 : 1 }] },
           ]}
           accessibilityRole="tab"
           accessibilityState={{ selected: activeTab === 'bookings' }}
         >
           <CalendarDays
             size={14}
-            color={activeTab === 'bookings' ? '#000' : t.textMuted}
+            color={activeTab === 'bookings' ? colors.onGold : t.textSecondary}
           />
           <Text
             style={[
-              styles.tabChipText,
+              typography.buttonCompact,
               {
-                color: activeTab === 'bookings' ? '#000' : t.textMuted,
-                fontWeight: activeTab === 'bookings' ? '700' : '500',
+                color: activeTab === 'bookings' ? colors.onGold : t.textSecondary,
+                fontWeight: activeTab === 'bookings' ? '700' : '600',
               },
             ]}
           >
@@ -321,35 +303,14 @@ export const SearchScreen: React.FC = () => {
             renderItem={({ item }) => {
               if (item.type === 'header') {
                 return (
-                  <View style={styles.sectionHeaderRow}>
-                    <Text
-                      style={[
-                        styles.sectionHeaderTitle,
-                        { color: isDark ? colors.gold[400] : colors.gold[700] },
-                      ]}
-                    >
-                      {item.title.toUpperCase()}
-                    </Text>
-                    <View
-                      style={[
-                        styles.sectionBadge,
-                        {
-                          backgroundColor: isDark
-                            ? 'rgba(214, 174, 107, 0.15)'
-                            : 'rgba(198, 151, 73, 0.1)',
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.sectionBadgeText,
-                          { color: isDark ? colors.gold[300] : colors.gold[700] },
-                        ]}
-                      >
-                        {item.count}
-                      </Text>
-                    </View>
-                  </View>
+                  <SectionHeader
+                    title={item.title.toUpperCase()}
+                    count={item.count}
+                    badgeVariant="gold"
+                    uppercase
+                    isDark={isDark}
+                    style={{ marginTop: spacing.lg }}
+                  />
                 );
               }
 
@@ -417,11 +378,12 @@ const styles = StyleSheet.create({
   tabChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 20,
+    paddingHorizontal: spacing.base,
+    paddingVertical: spacing.sm,
+    minHeight: layout.touchTargetMin - 6,
+    borderRadius: radius.full,
     borderWidth: 1,
-    gap: 6,
+    gap: spacing.xs,
   },
   tabChipText: {
     fontSize: 13,

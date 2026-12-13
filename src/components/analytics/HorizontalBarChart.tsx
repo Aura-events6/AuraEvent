@@ -1,9 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
-import { colors } from '../../theme/colors';
-import { glassStyles } from '../../theme/glass';
+import { View, Text, StyleSheet, Pressable, Animated, Easing } from 'react-native';
+import { BarChart3 } from 'lucide-react-native';
+import { colors, getThemeColors } from '../../theme/colors';
+import { spacing } from '../../theme/spacing';
+import { radius } from '../../theme/radius';
+import { typography } from '../../theme/typography';
 import { RankingItem } from '../../types/analytics';
-import { motionTokens } from '../../theme/motion';
+import { DashboardCard } from '../common/DashboardCard';
 
 interface HorizontalBarChartProps {
   title: string;
@@ -28,7 +31,7 @@ const BarChartRow: React.FC<BarChartRowProps> = ({
   isDark,
   valueFormatter,
 }) => {
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
   const barWidthPercent = Math.min(
     Math.max(Math.round((item.count / maxCount) * 100), 6),
     100
@@ -43,7 +46,7 @@ const BarChartRow: React.FC<BarChartRowProps> = ({
         toValue: 1,
         duration: 450,
         delay: index * 40,
-        ...motionTokens.cubicEaseOut,
+        easing: Easing.out(Easing.cubic),
         useNativeDriver: false,
       }).start();
     }, 50);
@@ -60,11 +63,13 @@ const BarChartRow: React.FC<BarChartRowProps> = ({
     ? valueFormatter(item.count, item.value)
     : `${item.count} ${item.count === 1 ? 'booking' : 'bookings'}`;
 
+  const isTop = index === 0;
+
   return (
     <Pressable
       style={({ pressed }) => [
         styles.itemRow,
-        { transform: [{ scale: pressed ? 0.985 : 1 }] },
+        pressed ? { transform: [{ scale: 0.985 }] } : null,
       ]}
     >
       <View style={styles.itemMeta}>
@@ -73,82 +78,49 @@ const BarChartRow: React.FC<BarChartRowProps> = ({
             style={[
               styles.rankBadge,
               {
-                backgroundColor:
-                  index === 0
-                    ? isDark
-                      ? 'rgba(214, 174, 107, 0.25)'
-                      : 'rgba(198, 151, 73, 0.2)'
-                    : t.backgroundSecondary,
-                borderColor:
-                  index === 0
-                    ? isDark
-                      ? colors.gold[500]
-                      : colors.gold[600]
-                    : t.cardBorder,
+                backgroundColor: isTop ? t.goldPillBg : t.subcard,
+                borderColor: isTop ? t.focusBorder : t.cardBorder,
               },
             ]}
           >
             <Text
               style={[
-                styles.rankText,
+                typography.caption,
                 {
-                  color:
-                    index === 0
-                      ? isDark
-                        ? colors.gold[400]
-                        : colors.gold[700]
-                      : t.textMuted,
-                  fontWeight: index === 0 ? '700' : '500',
+                  color: isTop ? t.goldText : t.textMuted,
+                  fontWeight: isTop ? '700' : '500',
                 },
               ]}
             >
               {index + 1}
             </Text>
           </View>
-          <Text
-            numberOfLines={1}
-            style={[styles.itemName, { color: t.text }]}
-          >
+          <Text numberOfLines={1} style={[typography.body, styles.itemName, { color: t.text }]}>
             {item.name}
           </Text>
         </View>
 
         <View style={styles.itemValues}>
-          <Text style={[styles.itemCount, { color: t.text }]}>
+          <Text style={[typography.body, styles.itemCount, { color: t.text }]}>
             {displayValue}
           </Text>
-          <Text
-            style={[styles.itemPercent, { color: t.textSubtle }]}
-          >
+          <Text style={[typography.subtitle, styles.itemPercent, { color: t.textSubtle }]}>
             {Math.round(item.percentage)}%
           </Text>
         </View>
       </View>
 
-      {/* Progress Bar Track & Fill */}
-      <View
-        style={[
-          styles.barTrack,
-          {
-            backgroundColor: isDark
-              ? 'rgba(255, 255, 255, 0.05)'
-              : 'rgba(0, 0, 0, 0.04)',
-          },
-        ]}
-      >
+      <View style={[styles.barTrack, { backgroundColor: t.neutralPillBg }]}>
         <Animated.View
           style={[
             styles.barFill,
             {
               width: animatedWidth,
-              backgroundColor:
-                index === 0
-                  ? isDark
-                    ? colors.gold[400]
-                    : colors.gold[600]
-                  : isDark
-                  ? 'rgba(214, 174, 107, 0.65)'
-                  : 'rgba(198, 151, 73, 0.7)',
+              backgroundColor: isTop
+                ? colors.gold[400]
+                : isDark
+                ? 'rgba(214, 174, 107, 0.60)'
+                : 'rgba(198, 151, 73, 0.70)',
             },
           ]}
         />
@@ -164,35 +136,22 @@ export const HorizontalBarChart: React.FC<HorizontalBarChartProps> = ({
   isDark = true,
   valueFormatter,
 }) => {
-  const t = isDark ? colors.dark : colors.light;
-
-  // Find max count to scale bar widths if percentage is not strictly 100-normalized
+  const t = getThemeColors(isDark);
   const maxCount = Math.max(...data.map((item) => item.count), 1);
 
   return (
-    <View
-      style={[
-        styles.container,
-        glassStyles.getCardStyle(isDark),
-        {
-          backgroundColor: t.card,
-          borderColor: t.cardBorder,
-        },
-      ]}
-      accessibilityRole="summary"
+    <DashboardCard
+      title={title}
+      subtitle={subtitle}
+      icon={BarChart3}
+      variant="gold"
+      padding="md"
+      isDark={isDark}
+      style={styles.container}
     >
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: t.text }]}>{title}</Text>
-        {subtitle ? (
-          <Text style={[styles.subtitle, { color: t.textMuted }]}>
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-
       {data.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Text style={[styles.emptyText, { color: t.textSubtle }]}>
+          <Text style={[typography.body, { color: t.textSubtle, fontStyle: 'italic' }]}>
             No bookings recorded for this period
           </Text>
         </View>
@@ -210,42 +169,24 @@ export const HorizontalBarChart: React.FC<HorizontalBarChartProps> = ({
           ))}
         </View>
       )}
-    </View>
+    </DashboardCard>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
-    borderRadius: 16,
-    marginBottom: 16,
-  },
-  header: {
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.2,
-  },
-  subtitle: {
-    fontSize: 12,
-    marginTop: 2,
+    marginBottom: spacing.lg,
   },
   emptyContainer: {
-    paddingVertical: 24,
+    paddingVertical: spacing.xxl,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emptyText: {
-    fontSize: 13,
-    fontStyle: 'italic',
-  },
   list: {
-    gap: 14,
+    gap: spacing.base,
   },
   itemRow: {
-    gap: 8,
+    gap: spacing.sm,
   },
   itemMeta: {
     flexDirection: 'row',
@@ -256,47 +197,43 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    marginRight: 12,
-    gap: 8,
+    marginRight: spacing.md,
+    gap: spacing.sm,
   },
   rankBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
   },
-  rankText: {
-    fontSize: 11,
-  },
   itemName: {
-    fontSize: 14,
     fontWeight: '600',
     flexShrink: 1,
   },
   itemValues: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: spacing.sm,
   },
   itemCount: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
   itemPercent: {
-    fontSize: 12,
-    minWidth: 32,
+    minWidth: 34,
     textAlign: 'right',
+    fontVariant: ['tabular-nums'],
   },
   barTrack: {
     height: 8,
-    borderRadius: 4,
+    borderRadius: radius.full,
     overflow: 'hidden',
     width: '100%',
   },
   barFill: {
     height: '100%',
-    borderRadius: 4,
+    borderRadius: radius.full,
   },
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
 
 interface ScreenBackgroundProps {
   isDark?: boolean;
@@ -10,38 +10,37 @@ interface ScreenBackgroundProps {
 }
 
 /**
- * ScreenBackground provides the 1:1 Apple luxury ambient gradient in light mode
- * (#FCFBF9 -> #F5F1EA -> #EFECE6 with champagne radial warmth) while strictly
- * preserving the obsidian charcoal dark mode.
+ * ScreenBackground provides the 160-degree ambient gradient with subtle champagne
+ * radial warmth in both light mode (#FCFBF9 -> #F5F1EA -> #EFECE6) and
+ * dark mode (#0F0E0C -> #141210 -> #171512), matching the reference HTML.
  */
 export const ScreenBackground: React.FC<ScreenBackgroundProps> = ({
   isDark = false,
   style,
   children,
 }) => {
-  if (isDark) {
-    return (
-      <View style={[styles.container, { backgroundColor: colors.dark.background }, style]}>
-        {children}
-      </View>
-    );
-  }
+  const t = getThemeColors(isDark);
 
   return (
-    <View style={[styles.container, style]}>
-      {/* Base 160-degree Luxury Cream Gradient */}
+    <View style={[styles.container, { backgroundColor: t.background }, style]}>
       <LinearGradient
-        colors={colors.lightGradient}
+        colors={isDark ? colors.darkGradient : colors.lightGradient}
         start={{ x: 0.1, y: 0 }}
         end={{ x: 0.9, y: 1 }}
         style={StyleSheet.absoluteFillObject}
       />
 
-      {/* Top-Right Champagne Radial Warmth (HTML line 65) */}
-      <View pointerEvents="none" style={styles.topRightGlow} />
+      {/* Top-Right Champagne Radial Warmth */}
+      <View
+        pointerEvents="none"
+        style={[styles.topRightGlow, { backgroundColor: t.ambientGlowTop }]}
+      />
 
-      {/* Bottom-Left Gold Radial Warmth (HTML line 66) */}
-      <View pointerEvents="none" style={styles.bottomLeftGlow} />
+      {/* Bottom-Left Gold Radial Warmth */}
+      <View
+        pointerEvents="none"
+        style={[styles.bottomLeftGlow, { backgroundColor: t.ambientGlowBottom }]}
+      />
 
       {children}
     </View>
@@ -60,7 +59,6 @@ const styles = StyleSheet.create({
     width: 320,
     height: 320,
     borderRadius: 160,
-    backgroundColor: 'rgba(214, 174, 107, 0.10)',
   },
   bottomLeftGlow: {
     position: 'absolute',
@@ -69,7 +67,5 @@ const styles = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: 'rgba(198, 151, 73, 0.07)',
   },
 });
-

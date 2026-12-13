@@ -1,10 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { View, Text, StyleSheet } from 'react-native';
 import { ChevronRight, Phone } from 'lucide-react-native';
 import { CustomerSearchResult } from '../../types/search';
-import { colors } from '../../theme/colors';
-import { glassStyles } from '../../theme/glass';
+import { colors, getThemeColors } from '../../theme/colors';
+import { spacing } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
+import { AppCard } from '../common/AppCard';
+import { IconContainer } from '../common/IconContainer';
+import { StatusBadge } from '../common/StatusBadge';
 
 interface CustomerSearchResultCardProps {
   customer: CustomerSearchResult;
@@ -17,7 +20,7 @@ export const CustomerSearchResultCard: React.FC<CustomerSearchResultCardProps> =
   onPress,
   isDark = true,
 }) => {
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const initials = (customer.name || 'Customer')
     .split(' ')
@@ -28,136 +31,80 @@ export const CustomerSearchResultCard: React.FC<CustomerSearchResultCardProps> =
     .toUpperCase();
 
   return (
-    <Pressable
-      style={({ pressed }) => [
-        styles.card,
-        glassStyles.getCardStyle(isDark),
-        {
-          transform: [{ scale: pressed ? 0.965 : 1 }],
-        },
-      ]}
+    <AppCard
+      variant="glass"
+      padding="md"
+      isDark={isDark}
       onPress={() => onPress(customer)}
-      accessibilityRole="button"
       accessibilityLabel={`View CRM profile for ${customer.name}`}
+      style={styles.card}
     >
-      {({ pressed }) => (
-        <>
-          <View style={styles.leftRow}>
-            <LinearGradient colors={colors.goldGradient} style={styles.avatar}>
-              <Text style={styles.initials}>{initials}</Text>
-            </LinearGradient>
+      <View style={styles.row}>
+        <View style={styles.leftRow}>
+          <IconContainer variant="goldGradient" size="md" isDark={isDark}>
+            <Text style={[typography.cardTitle, { color: colors.onGold }]}>{initials}</Text>
+          </IconContainer>
 
-            <View style={styles.infoCol}>
-              <Text style={[styles.name, { color: t.text }]} numberOfLines={1}>
-                {customer.name}
-              </Text>
+          <View style={styles.infoCol}>
+            <Text style={[typography.cardTitle, { color: t.text }]} numberOfLines={1}>
+              {customer.name}
+            </Text>
 
-              <View style={styles.phoneRow}>
-                <Phone size={12} color={t.textSubtle} />
-                <Text style={[styles.phoneText, { color: t.textMuted }]}>
-                  {customer.mobile}
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.rightRow}>
-            <View
-              style={[
-                styles.bookingsBadge,
-                {
-                  backgroundColor: isDark
-                    ? colors.dark.accentBg
-                    : colors.light.accentBg,
-                  borderColor: isDark
-                    ? 'rgba(214, 174, 107, 0.25)'
-                    : 'rgba(198, 151, 73, 0.3)',
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.bookingsBadgeText,
-                  { color: isDark ? colors.gold[400] : colors.gold[600] },
-                ]}
-              >
-                {customer.lifetimeBookingsCount}{' '}
-                {customer.lifetimeBookingsCount === 1 ? 'Booking' : 'Bookings'}
+            <View style={styles.phoneRow}>
+              <Phone size={12} color={t.textSubtle} />
+              <Text style={[typography.subtitle, { color: t.textMuted, fontVariant: ['tabular-nums'] }]}>
+                {customer.mobile}
               </Text>
             </View>
-
-            <View style={{ transform: [{ translateX: pressed ? 3 : 0 }] }}>
-              <ChevronRight size={18} color={t.textSubtle} />
-            </View>
           </View>
-        </>
-      )}
-    </Pressable>
+        </View>
+
+        <View style={styles.rightRow}>
+          <StatusBadge
+            label={`${customer.lifetimeBookingsCount} ${customer.lifetimeBookingsCount === 1 ? 'Booking' : 'Bookings'}`}
+            variant="gold"
+            size="sm"
+            isDark={isDark}
+          />
+          <ChevronRight size={18} color={t.textSubtle} />
+        </View>
+      </View>
+    </AppCard>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
+    marginBottom: spacing.sm + 2,
+    minHeight: 68,
+  },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: 18,
-    marginBottom: 10,
-    minHeight: 64,
   },
   leftRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.md,
     flex: 1,
-    marginRight: 8,
-  },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  initials: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '800',
+    minWidth: 0,
+    marginRight: spacing.sm,
   },
   infoCol: {
     flex: 1,
-  },
-  name: {
-    fontSize: 15,
-    fontWeight: '700',
-    letterSpacing: -0.2,
+    minWidth: 0,
   },
   phoneRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    marginTop: 3,
-  },
-  phoneText: {
-    fontSize: 12,
-    fontWeight: '500',
+    marginTop: 2,
   },
   rightRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  bookingsBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    borderWidth: 1,
-  },
-  bookingsBadgeText: {
-    fontSize: 11,
-    fontWeight: '700',
+    gap: spacing.sm,
+    flexShrink: 0,
   },
 });
-

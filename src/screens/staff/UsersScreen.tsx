@@ -38,14 +38,19 @@ import {
   ResetPasswordModal,
   StaffCredentialsSuccessModal,
 } from '../../components/staff';
-import { colors } from '../../theme/colors';
-import { glassStyles } from '../../theme/glass';
+import { colors, getThemeColors } from '../../theme/colors';
+import { spacing, layout } from '../../theme/spacing';
+import { radius } from '../../theme/radius';
+import { typography } from '../../theme/typography';
+import { getGoldGlowShadow } from '../../theme/shadows';
+import { ScreenBackground, AppHeader, AppCard, SectionHeader, IconContainer } from '../../components/common';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export const UsersScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { user, hall, theme } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const { width: windowWidth } = useWindowDimensions();
   const isMobile = windowWidth < 600;
@@ -211,150 +216,103 @@ export const UsersScreen: React.FC = () => {
   // If not owner, display security restricted view
   if (!isOwner) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: t.background }]}>
-        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-        <View style={styles.restrictedContainer}>
-          <View
-            style={[
-              styles.restrictedCard,
-              glassStyles.getCardStyle(isDark),
-              {
-                borderColor: isDark
-                  ? 'rgba(239, 68, 68, 0.25)'
-                  : 'rgba(239, 68, 68, 0.35)',
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.restrictedIconBox,
-                {
-                  backgroundColor: isDark
-                    ? colors.status.danger.bgDark
-                    : colors.status.danger.bgLight,
-                },
-              ]}
+      <ScreenBackground isDark={isDark}>
+        <SafeAreaView style={styles.container}>
+          <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+          <View style={styles.restrictedContainer}>
+            <AppCard
+              variant="glass"
+              padding="lg"
+              accent="rose"
+              isDark={isDark}
+              style={styles.restrictedCard}
             >
-              <ShieldAlert
-                size={32}
-                color={isDark ? colors.status.danger.dark : colors.status.danger.light}
-              />
-            </View>
+              <IconContainer variant="rose" size="lg" isDark={isDark} style={styles.restrictedIconBox}>
+                <ShieldAlert size={28} color={t.roseText} />
+              </IconContainer>
 
-            <Text style={[styles.restrictedTitle, { color: t.text }]}>
-              Access Restricted
-            </Text>
-            <Text style={[styles.restrictedMessage, { color: t.textMuted }]}>
-              Only the hall owner can manage team members, invite staff, and configure
-              screen permissions.
-            </Text>
-
-            <Pressable
-              style={({ pressed }) => [
-                styles.backHomeBtn,
-                {
-                  backgroundColor: isDark
-                    ? colors.dark.accentBg
-                    : colors.light.accentBg,
-                  borderColor: isDark
-                    ? 'rgba(214, 174, 107, 0.3)'
-                    : 'rgba(198, 151, 73, 0.4)',
-                  transform: [{ scale: pressed ? 0.95 : 1 }],
-                },
-              ]}
-              onPress={() => navigation.goBack()}
-            >
-              <ArrowLeft
-                size={16}
-                color={isDark ? colors.gold[400] : colors.gold[600]}
-              />
-              <Text
-                style={[
-                  styles.backHomeBtnText,
-                  { color: isDark ? colors.gold[400] : colors.gold[600] },
-                ]}
-              >
-                Go Back
+              <Text style={[typography.screenTitle, styles.restrictedTitle, { color: t.text }]}>
+                Access Restricted
               </Text>
-            </Pressable>
+              <Text style={[typography.body, styles.restrictedMessage, { color: t.textMuted }]}>
+                Only the hall owner can manage team members, invite staff, and configure
+                screen permissions.
+              </Text>
+
+              <Pressable
+                style={({ pressed }) => [
+                  styles.backHomeBtn,
+                  {
+                    backgroundColor: t.goldPillBg,
+                    borderColor: t.controlBorder,
+                    transform: [{ scale: pressed ? 0.965 : 1 }],
+                  },
+                ]}
+                onPress={() => navigation.goBack()}
+              >
+                <ArrowLeft size={16} color={t.goldText} />
+                <Text style={[typography.buttonCompact, { color: t.goldText }]}>
+                  Go Back
+                </Text>
+              </Pressable>
+            </AppCard>
           </View>
-        </View>
-      </SafeAreaView>
+        </SafeAreaView>
+      </ScreenBackground>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: t.background }]}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-      {/* TOP HEADER */}
-      <View
-        style={[
-          styles.headerWrapper,
-          {
-            paddingTop: Platform.OS === 'android' ? 26 : 10,
-            paddingHorizontal: isMobile ? 16 : 24,
-          },
-        ]}
-      >
-        <View style={[styles.headerContainer, glassStyles.getCardStyle(isDark)]}>
-          <View style={styles.headerLeft}>
+        {/* TOP HEADER */}
+        <AppHeader
+          title="Team Management"
+          subtitle={hall?.name || user?.hallName || 'Staff Accounts & Access'}
+          onBack={() => navigation.goBack()}
+          isDark={isDark}
+          rightActions={
             <Pressable
-              onPress={() => navigation.goBack()}
               style={({ pressed }) => [
-                styles.backBtn,
-                { transform: [{ scale: pressed ? 0.92 : 1 }] },
+                styles.addStaffHeaderBtnWrap,
+                canAddMore && getGoldGlowShadow(),
+                {
+                  opacity: canAddMore ? 1 : 0.55,
+                  transform: [{ scale: pressed && canAddMore ? 0.965 : 1 }],
+                },
               ]}
-              accessibilityLabel="Go back"
+              onPress={() => {
+                if (!canAddMore) {
+                  Alert.alert(
+                    'Team Limit Reached',
+                    'Your hall has reached the maximum of 5 active team members. Please remove or deactivate an existing member first.'
+                  );
+                  return;
+                }
+                setIsAddModalOpen(true);
+              }}
+              accessibilityLabel="Add new staff member"
             >
-              <ArrowLeft size={20} color={t.text} />
-            </Pressable>
-
-            <View style={styles.titleGroup}>
-              <View style={styles.titleRow}>
-                <Text style={[styles.headerTitle, { color: t.text }]}>
-                  Team Management
+              <LinearGradient
+                colors={
+                  canAddMore
+                    ? (isDark ? colors.goldGradientDark : colors.goldGradient)
+                    : [t.neutralPillBg, t.neutralPillBg]
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.addStaffHeaderBtn}
+              >
+                <UserPlus size={16} color={canAddMore ? colors.onGold : t.textMuted} />
+                <Text style={[typography.buttonCompact, { color: canAddMore ? colors.onGold : t.textMuted }]}>
+                  Add Staff
                 </Text>
-                <Crown size={15} color={colors.gold[400]} />
-              </View>
-              <Text style={[styles.headerSubtitle, { color: t.textMuted }]}>
-                {hall?.name || user?.hallName || 'Staff Accounts & Access'}
-              </Text>
-            </View>
-          </View>
-
-          <Pressable
-            style={({ pressed }) => [
-              styles.addStaffHeaderBtn,
-              {
-                backgroundColor: canAddMore
-                  ? isDark
-                    ? colors.gold[500]
-                    : colors.gold[600]
-                  : isDark
-                    ? 'rgba(255, 255, 255, 0.1)'
-                    : 'rgba(28, 25, 23, 0.1)',
-                opacity: canAddMore ? 1 : 0.6,
-                transform: [{ scale: pressed && canAddMore ? 0.965 : 1 }],
-              },
-            ]}
-            onPress={() => {
-              if (!canAddMore) {
-                Alert.alert(
-                  'Team Limit Reached',
-                  'Your hall has reached the maximum of 5 active team members. Please remove or deactivate an existing member first.'
-                );
-                return;
-              }
-              setIsAddModalOpen(true);
-            }}
-            accessibilityLabel="Add new staff member"
-          >
-            <UserPlus size={16} color="#FFFFFF" />
-            <Text style={styles.addStaffHeaderBtnText}>Add Staff</Text>
-          </Pressable>
-        </View>
-      </View>
+              </LinearGradient>
+            </Pressable>
+          }
+        />
 
       {/* MAIN BODY */}
       <ScrollView
@@ -434,25 +392,25 @@ export const UsersScreen: React.FC = () => {
           </View>
         ) : (
           <View style={styles.membersSection}>
-            <View style={styles.sectionHeaderRow}>
-              <Text style={[styles.sectionHeading, { color: t.text }]}>
-                Team Directory
-              </Text>
-              <Text style={[styles.memberCountBadge, { color: t.textSubtle }]}>
-                {members.length} {members.length === 1 ? 'member' : 'members'} total
-              </Text>
-            </View>
+            <SectionHeader
+              title="Team Directory"
+              badgeLabel={`${members.length} ${members.length === 1 ? 'member' : 'members'}`}
+              badgeVariant="gold"
+              isDark={isDark}
+            />
 
             {members.length === 0 ? (
-              <View style={[styles.emptyBox, glassStyles.getCardStyle(isDark)]}>
-                <UsersIcon size={32} color={t.textSubtle} />
-                <Text style={[styles.emptyTitle, { color: t.text }]}>
+              <AppCard variant="glass" padding="lg" isDark={isDark} style={styles.emptyBox}>
+                <IconContainer variant="gold" size="lg" isDark={isDark}>
+                  <UsersIcon size={24} color={t.goldText} />
+                </IconContainer>
+                <Text style={[typography.screenTitle, { color: t.text, marginTop: spacing.xs }]}>
                   No Team Members Found
                 </Text>
-                <Text style={[styles.emptySubtitle, { color: t.textMuted }]}>
+                <Text style={[typography.subtitle, { color: t.textMuted, textAlign: 'center' }]}>
                   Add staff members to delegate calendar viewing, booking, and Khatabook access.
                 </Text>
-              </View>
+              </AppCard>
             ) : (
               members.map((member) => (
                 <StaffCard
@@ -516,6 +474,7 @@ export const UsersScreen: React.FC = () => {
         isDark={isDark}
       />
     </SafeAreaView>
+  </ScreenBackground>
   );
 };
 
@@ -566,14 +525,17 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 1,
   },
+  addStaffHeaderBtnWrap: {
+    borderRadius: radius.md,
+    overflow: 'hidden',
+  },
   addStaffHeaderBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
-    minHeight: 38,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.base,
+    minHeight: layout.touchTargetMin,
+    borderRadius: radius.md,
   },
   addStaffHeaderBtnText: {
     color: '#FFFFFF',

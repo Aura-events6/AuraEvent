@@ -36,8 +36,12 @@ import {
 } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
-import { colors } from '../theme/colors';
+import { colors, getThemeColors } from '../theme/colors';
 import { glassStyles } from '../theme/glass';
+import { spacing, layout } from '../theme/spacing';
+import { radius } from '../theme/radius';
+import { typography } from '../theme/typography';
+import { getGoldGlowShadow } from '../theme/shadows';
 import {
   fetchDashboardYearKPIs,
   fetchDashboardPendingDues,
@@ -45,7 +49,14 @@ import {
 } from '../services/dashboardService';
 import { recordPayment } from '../services/khatabookService';
 import { generateAndShareInvoicePdf } from '../services/pdfService';
-import { ScreenBackground } from '../components/common';
+import {
+  ScreenBackground,
+  KPICard,
+  AppCard,
+  SectionHeader,
+  StatusBadge,
+  IconContainer,
+} from '../components/common';
 import {
   DashboardYearKPIs,
   DashboardDueCardItem,
@@ -55,7 +66,6 @@ import { EmptyStateCard } from '../components/EmptyStateCard';
 import { useRealtimeCalendar } from '../hooks/useRealtimeCalendar';
 import { useBackOverlay } from '../hooks/useBackOverlay';
 import {
-  RollingNumberTicker,
   SkeletonShimmer,
   DashboardPaymentModal,
   SwipeableTimelineCard,
@@ -70,7 +80,7 @@ export const DashboardScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { user, hall, theme } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const { width: windowWidth } = useWindowDimensions();
   const isMobile = windowWidth < 600;
@@ -451,185 +461,92 @@ export const DashboardScreen: React.FC = () => {
 
         {/* 2. 4 SIDE-BY-SIDE KPI CARDS WITH ROLLING TICKERS & SHIMMER */}
         <View style={styles.kpiGrid}>
-          <SkeletonShimmer active={loading || refreshing} borderRadius={20} />
-
           {/* KPI 1: Expected Revenue */}
-          <Pressable
-            style={({ pressed }) => [
-              styles.kpiCard,
-              glassStyles.getCardStyle(isDark),
-              { transform: [{ scale: pressed ? 0.965 : 1 }] },
-            ]}
+          <KPICard
+            label="Expected"
+            numericValue={kpis?.expectedRevenue}
+            isCurrency
+            value={kpis ? kpis.formatted.expectedRevenue : '...'}
+            subtitle={kpis ? kpis.formatted.expectedBookings : '...'}
+            icon={Coins}
+            variant="gold"
+            loading={loading || refreshing}
+            isDark={isDark}
             onPress={() => navigation.navigate('Analytics')}
-            accessibilityRole="button"
             accessibilityLabel="View executive financial analytics"
-          >
-            <View style={styles.kpiTextCol}>
-              <Text numberOfLines={1} style={[styles.kpiLabel, { color: t.textMuted }]}>
-                Expected
-              </Text>
-              <RollingNumberTicker
-                targetValue={kpis?.expectedRevenue ?? 0}
-                isCurrency
-                fallbackText={kpis ? kpis.formatted.expectedRevenue : '...'}
-                style={[styles.kpiValue, { color: t.text }]}
-              />
-              <Text numberOfLines={1} style={[styles.kpiSub, { color: t.goldText }]}>
-                {kpis ? kpis.formatted.expectedBookings : '...'}
-              </Text>
-            </View>
-            <View style={[styles.kpiIconBox, { backgroundColor: t.goldPillBg }]}>
-              <Coins size={20} color={t.goldText} strokeWidth={2.4} />
-            </View>
-          </Pressable>
+            style={styles.kpiCardCell}
+          />
 
           {/* KPI 2: Collected Revenue */}
-          <View style={[styles.kpiCard, glassStyles.getCardStyle(isDark)]}>
-            <View style={styles.kpiTextCol}>
-              <Text numberOfLines={1} style={[styles.kpiLabel, { color: t.textMuted }]}>
-                Collected
-              </Text>
-              <RollingNumberTicker
-                targetValue={kpis?.collectedRevenue ?? 0}
-                isCurrency
-                fallbackText={kpis ? kpis.formatted.collectedRevenue : '...'}
-                style={[styles.kpiValue, { color: t.text }]}
-              />
-              <Text numberOfLines={1} style={[styles.kpiSub, { color: t.emeraldText }]}>
-                {kpis ? kpis.formatted.collectedPercentage : '...'}
-              </Text>
-            </View>
-            <View style={[styles.kpiIconBox, { backgroundColor: t.emeraldPillBg }]}>
-              <CheckCircle2 size={20} color={t.emeraldText} strokeWidth={2.4} />
-            </View>
-          </View>
+          <KPICard
+            label="Collected"
+            numericValue={kpis?.collectedRevenue}
+            isCurrency
+            value={kpis ? kpis.formatted.collectedRevenue : '...'}
+            subtitle={kpis ? kpis.formatted.collectedPercentage : '...'}
+            icon={CheckCircle2}
+            variant="emerald"
+            loading={loading || refreshing}
+            isDark={isDark}
+            style={styles.kpiCardCell}
+          />
 
           {/* KPI 3: Pending Balance (Khatabook) */}
-          <Pressable
+          <KPICard
+            label="Pending Due"
+            numericValue={kpis?.pendingDueAmount}
+            isCurrency
+            value={kpis ? kpis.formatted.pendingDue : '...'}
+            subtitle={kpis ? kpis.formatted.pendingSub : '...'}
+            icon={BookMarked}
+            variant={(kpis?.pendingDueAmount || 0) === 0 ? 'emerald' : 'amber'}
+            loading={loading || refreshing}
+            isDark={isDark}
             onPress={() => navigation.navigate('Khatabook')}
-            style={({ pressed }) => [
-              styles.kpiCard,
-              glassStyles.getCardStyle(isDark),
-              { transform: [{ scale: pressed ? 0.965 : 1 }] },
-            ]}
-            accessibilityRole="button"
             accessibilityLabel="Open Khatabook dues management"
-          >
-            <View style={styles.kpiTextCol}>
-              <Text numberOfLines={1} style={[styles.kpiLabel, { color: t.textMuted }]}>
-                Pending Due
-              </Text>
-              <RollingNumberTicker
-                targetValue={kpis?.pendingDueAmount ?? 0}
-                isCurrency
-                fallbackText={kpis ? kpis.formatted.pendingDue : '...'}
-                style={[styles.kpiValue, { color: t.text }]}
-              />
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.kpiSub,
-                  {
-                    color:
-                      (kpis?.pendingDueAmount || 0) === 0
-                        ? t.emeraldText
-                        : t.amberText,
-                  },
-                ]}
-              >
-                {kpis ? kpis.formatted.pendingSub : '...'}
-              </Text>
-            </View>
-            <View
-              style={[
-                styles.kpiIconBox,
-                {
-                  backgroundColor:
-                    (kpis?.pendingDueAmount || 0) === 0
-                      ? t.emeraldPillBg
-                      : t.amberPillBg,
-                },
-              ]}
-            >
-              <BookMarked
-                size={20}
-                color={
-                  (kpis?.pendingDueAmount || 0) === 0 ? t.emeraldText : t.amberText
-                }
-                strokeWidth={2.4}
-              />
-            </View>
-          </Pressable>
+            style={styles.kpiCardCell}
+          />
 
           {/* KPI 4: Functions Done */}
-          <View style={[styles.kpiCard, glassStyles.getCardStyle(isDark)]}>
-            <View style={styles.kpiTextCol}>
-              <Text numberOfLines={1} style={[styles.kpiLabel, { color: t.textMuted }]}>
-                Completed
-              </Text>
-              <RollingNumberTicker
-                targetValue={kpis?.completedCount ?? 0}
-                fallbackText={kpis ? kpis.formatted.completedCount : '...'}
-                style={[styles.kpiValue, { color: t.text }]}
-              />
-              <Text numberOfLines={1} style={[styles.kpiSub, { color: t.textSecondary }]}>
-                {kpis ? kpis.formatted.upcomingCount : '...'}
-              </Text>
-            </View>
-            <View style={[styles.kpiIconBox, { backgroundColor: t.goldPillBg }]}>
-              <CalendarCheck size={20} color={t.goldText} strokeWidth={2.4} />
-            </View>
-          </View>
+          <KPICard
+            label="Completed"
+            numericValue={kpis?.completedCount}
+            value={kpis ? kpis.formatted.completedCount : '...'}
+            subtitle={kpis ? kpis.formatted.upcomingCount : '...'}
+            icon={CalendarCheck}
+            variant="gold"
+            loading={loading || refreshing}
+            isDark={isDark}
+            style={styles.kpiCardCell}
+          />
         </View>
 
         {/* 3. CARD CAROUSEL: PENDING DUES (MAX 4 OVERDUES + VIEW ALL) */}
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionTitleRow}>
-            <Text style={[styles.sectionTitle, { color: t.text }]}>Pending Dues</Text>
-            <View style={[styles.countBadge, { backgroundColor: t.goldPillBg }]}>
-              <Text style={[styles.countBadgeText, { color: t.goldText }]}>
-                {dues.length}
-              </Text>
-            </View>
-          </View>
-
-          {/* View All Button in Section Header -> Navigates to Bookings Calendar */}
-          <Pressable
-            onPress={() => navigation.navigate('Calendar')}
-            style={({ pressed }) => [
-              styles.viewAllHeaderBtn,
-              { transform: [{ scale: pressed ? 0.95 : 1 }] },
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel="View all bookings in calendar"
-          >
-            <Text style={[styles.carouselHint, { color: t.goldText, fontWeight: '700' }]}>
-              View All Bookings →
-            </Text>
-          </Pressable>
-        </View>
+        <SectionHeader
+          title="Pending Dues"
+          count={dues.length}
+          badgeVariant="gold"
+          actionLabel="View All Bookings →"
+          onPressAction={() => navigation.navigate('Calendar')}
+          isDark={isDark}
+        />
 
         {/* Carousel Content or Bespoke Empty/Settled State Seal */}
         {dues.length === 0 ? (
-          <View style={[styles.settledDuesCard, glassStyles.getCardStyle(isDark)]}>
-            <View
-              style={[
-                styles.settledCheckBadge,
-                { backgroundColor: t.emeraldPillBg },
-              ]}
-            >
+          <AppCard variant="glass" padding="lg" isDark={isDark} style={styles.settledDuesCard}>
+            <IconContainer variant="emerald" size="lg" isDark={isDark} style={styles.settledCheckBadge}>
               <Check size={24} color={t.emeraldText} strokeWidth={2.8} />
-            </View>
-            <Text style={[styles.settledDuesTitle, { color: t.text }]}>
+            </IconContainer>
+            <Text style={[typography.screenTitle, { color: t.text, textAlign: 'center', fontSize: 15 }]}>
               All Customer Dues Settled!
             </Text>
-            <Text style={[styles.settledDuesSub, { color: t.textMuted }]}>
+            <Text style={[typography.subtitle, { color: t.textMuted, textAlign: 'center', marginTop: 4 }]}>
               Zero pending balances in your Khatabook.
             </Text>
-          </View>
+          </AppCard>
         ) : (
           <View style={{ position: 'relative' }}>
-            <SkeletonShimmer active={loading || refreshing} borderRadius={24} />
+            <SkeletonShimmer active={loading || refreshing} borderRadius={radius.xl} />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -642,66 +559,42 @@ export const DashboardScreen: React.FC = () => {
               {displayedDues.map(item => {
                 const isOverdue = item.status === 'Overdue';
                 return (
-                  <View key={item.id} style={[styles.dueCard, glassStyles.getCardStyle(isDark)]}>
+                  <AppCard key={item.id} variant="glass" padding="lg" isDark={isDark} style={styles.dueCard}>
                     {/* Row 1: Status Pill + Date */}
                     <View style={styles.dueCardTop}>
-                      <View
-                        style={[
-                          styles.dueBadge,
-                          {
-                            backgroundColor: isOverdue ? t.rosePillBg : t.amberPillBg,
-                          },
-                        ]}
-                      >
-                        {isOverdue && (
-                          <View
-                            style={[styles.dueBadgeDot, { backgroundColor: t.roseText }]}
-                          />
-                        )}
-                        <Text
-                          style={[
-                            styles.dueBadgeText,
-                            { color: isOverdue ? t.roseText : t.amberText },
-                          ]}
-                        >
-                          {item.status}
-                        </Text>
-                      </View>
-                      <Text style={[styles.dueDate, { color: t.textMuted }]}>
+                      <StatusBadge
+                        label={item.status}
+                        variant={isOverdue ? 'rose' : 'amber'}
+                        size="sm"
+                        dot={isOverdue}
+                        isDark={isDark}
+                      />
+                      <Text style={[typography.subtitle, { color: t.textMuted, fontVariant: ['tabular-nums'] }]}>
                         {item.eventDate}
                       </Text>
                     </View>
 
-                    {/* Row 2: 40x40 Gold Initials Avatar + Customer Name & Event Subtitle */}
+                    {/* Row 2: 44x44 Gold Initials Avatar + Customer Name & Event Subtitle */}
                     <View style={styles.dueProfileRow}>
-                      <View style={[styles.dueAvatarBox, { backgroundColor: t.goldPillBg }]}>
-                        <Text style={[styles.dueAvatarText, { color: t.goldText }]}>
+                      <IconContainer variant="gold" size="sm" isDark={isDark} style={styles.dueAvatarBox}>
+                        <Text style={[typography.caption, { color: t.goldText, fontWeight: '700' }]}>
                           {getInitials(item.customerName)}
                         </Text>
-                      </View>
+                      </IconContainer>
                       <View style={styles.dueProfileTextCol}>
-                        <Text style={[styles.dueCustomer, { color: t.text }]} numberOfLines={1}>
+                        <Text style={[typography.cardTitle, { color: t.text }]} numberOfLines={1}>
                           {item.customerName}
                         </Text>
-                        <Text style={[styles.dueEvent, { color: t.textSecondary }]} numberOfLines={1}>
+                        <Text style={[typography.subtitle, { color: t.textSecondary, marginTop: 2 }]} numberOfLines={1}>
                           {item.eventType}
                         </Text>
                       </View>
                     </View>
 
-                    {/* Row 3: Hairline Gold Divider + Warm Charcoal Tabular Price */}
-                    <View
-                      style={[
-                        styles.dueDivider,
-                        {
-                          borderTopColor: isDark
-                            ? 'rgba(229, 198, 135, 0.14)'
-                            : 'rgba(198, 151, 73, 0.15)',
-                        },
-                      ]}
-                    >
-                      <Text style={[styles.dueAmountLabel, { color: t.textMuted }]}>Due</Text>
-                      <Text style={[styles.dueAmountValue, { color: t.text }]}>
+                    {/* Row 3: Hairline Gold Divider + Tabular Price */}
+                    <View style={[styles.dueDivider, { borderTopColor: t.divider }]}>
+                      <Text style={[typography.subtitle, { color: t.textMuted }]}>Due</Text>
+                      <Text style={[typography.kpiValue, { fontSize: 20, color: t.text }]}>
                         {item.dueAmount}
                       </Text>
                     </View>
@@ -712,6 +605,7 @@ export const DashboardScreen: React.FC = () => {
                         onPress={(e) => openCollectModal(item, e)}
                         style={({ pressed }) => [
                           styles.collectBtnWrapper,
+                          getGoldGlowShadow(),
                           { transform: [{ scale: pressed ? 0.965 : 1 }] },
                         ]}
                         accessibilityRole="button"
@@ -723,7 +617,7 @@ export const DashboardScreen: React.FC = () => {
                           end={{ x: 1, y: 1 }}
                           style={styles.collectBtn}
                         >
-                          <Text style={styles.collectBtnText}>Collect</Text>
+                          <Text style={[typography.buttonCompact, { color: colors.onGold }]}>Collect</Text>
                         </LinearGradient>
                       </Pressable>
 
@@ -742,20 +636,18 @@ export const DashboardScreen: React.FC = () => {
                         <MessageCircle size={19} color={t.emeraldText} strokeWidth={2.2} />
                       </Pressable>
                     </View>
-                  </View>
+                  </AppCard>
                 );
               })}
 
               {/* Sleek Carousel Tail Card -> Navigates to Bookings Calendar */}
-              <Pressable
+              <AppCard
+                variant="glass"
+                padding="md"
+                isDark={isDark}
                 onPress={() => navigation.navigate('Calendar')}
-                style={({ pressed }) => [
-                  styles.viewAllTailCard,
-                  glassStyles.getCardStyle(isDark),
-                  { transform: [{ scale: pressed ? 0.965 : 1 }] },
-                ]}
-                accessibilityRole="button"
                 accessibilityLabel="Open all bookings in master calendar"
+                style={styles.viewAllTailCard}
               >
                 <View
                   style={[
@@ -766,114 +658,106 @@ export const DashboardScreen: React.FC = () => {
                     },
                   ]}
                 >
-                  <ChevronRight
-                    size={20}
-                    color={t.goldText}
-                    strokeWidth={2.5}
-                  />
+                  <ChevronRight size={20} color={t.goldText} strokeWidth={2.5} />
                 </View>
-                <Text
-                  style={[
-                    styles.viewAllTailOverline,
-                    { color: t.goldText },
-                  ]}
-                >
+                <Text style={[typography.overline, { color: t.goldText, fontSize: 9, textAlign: 'center' }]}>
                   MASTER SCHEDULE
                 </Text>
-                <Text style={[styles.viewAllTailTitle, { color: t.text }]}>
+                <Text style={[typography.cardTitle, { color: t.text, fontSize: 13, textAlign: 'center' }]}>
                   View All Bookings
                 </Text>
-                <Text style={[styles.viewAllTailSub, { color: t.textMuted }]}>
+                <Text style={[typography.micro, { color: t.textMuted, textAlign: 'center', marginTop: 2, fontWeight: '500' }]}>
                   {dues.length > 4
                     ? `+${dues.length - 4} more dues in ledger`
                     : 'Explore calendar slots'}
                 </Text>
-              </Pressable>
+              </AppCard>
             </ScrollView>
           </View>
         )}
 
         {/* 4. COMPLETED TIMELINE (LEFT-RAIL CHRONOLOGICAL) */}
-        <View style={styles.timelineHeader}>
-          <View style={styles.sectionTitleRow}>
-            <Text style={[styles.sectionTitle, { color: t.text }]}>Timeline</Text>
-          </View>
-
-          {/* 44px Control-Surface Segmented Switch with 135deg Metallic Gold Sliding Pill */}
-          <View
-            style={[
-              styles.filterCapsule,
-              {
-                backgroundColor: t.controlSurface,
-                borderColor: t.controlBorder,
-              },
-            ]}
-          >
-            <Animated.View
-              pointerEvents="none"
+        <SectionHeader
+          title="Timeline"
+          isDark={isDark}
+          style={styles.timelineHeader}
+          rightElement={
+            <View
               style={[
-                styles.slidingFilterPill,
+                styles.filterCapsule,
                 {
-                  left: timelineFilterAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: ['2.5%', '50%'],
-                  }),
+                  backgroundColor: t.controlSurface,
+                  borderColor: t.controlBorder,
                 },
               ]}
             >
-              <LinearGradient
-                colors={isDark ? colors.goldGradientDark : colors.goldGradient}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.slidingFilterPillGradient}
-              />
-            </Animated.View>
-
-            <Pressable
-              onPress={() => setTimelineFilter('all')}
-              style={({ pressed }) => [
-                styles.filterTab,
-                { transform: [{ scale: pressed ? 0.96 : 1 }] },
-              ]}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: timelineFilter === 'all' }}
-            >
-              <Text
+              <Animated.View
+                pointerEvents="none"
                 style={[
-                  styles.filterTabText,
+                  styles.slidingFilterPill,
+                  getGoldGlowShadow(),
                   {
-                    color: timelineFilter === 'all' ? '#FFFFFF' : t.textSecondary,
-                    fontWeight: timelineFilter === 'all' ? '700' : '600',
+                    left: timelineFilterAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: ['2.5%', '50%'],
+                    }),
                   },
                 ]}
               >
-                All
-              </Text>
-            </Pressable>
+                <LinearGradient
+                  colors={isDark ? colors.goldGradientDark : colors.goldGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.slidingFilterPillGradient}
+                />
+              </Animated.View>
 
-            <Pressable
-              onPress={() => setTimelineFilter('events')}
-              style={({ pressed }) => [
-                styles.filterTab,
-                { transform: [{ scale: pressed ? 0.96 : 1 }] },
-              ]}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: timelineFilter === 'events' }}
-            >
-              <Text
-                style={[
-                  styles.filterTabText,
-                  {
-                    color: timelineFilter === 'events' ? '#FFFFFF' : t.textSecondary,
-                    fontWeight: timelineFilter === 'events' ? '700' : '600',
-                  },
+              <Pressable
+                onPress={() => setTimelineFilter('all')}
+                style={({ pressed }) => [
+                  styles.filterTab,
+                  { transform: [{ scale: pressed ? 0.96 : 1 }] },
                 ]}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: timelineFilter === 'all' }}
               >
-                Events
-              </Text>
-            </Pressable>
-          </View>
-        </View>
+                <Text
+                  style={[
+                    styles.filterTabText,
+                    {
+                      color: timelineFilter === 'all' ? colors.onGold : t.textSecondary,
+                      fontWeight: timelineFilter === 'all' ? '700' : '600',
+                    },
+                  ]}
+                >
+                  All
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => setTimelineFilter('events')}
+                style={({ pressed }) => [
+                  styles.filterTab,
+                  { transform: [{ scale: pressed ? 0.96 : 1 }] },
+                ]}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: timelineFilter === 'events' }}
+              >
+                <Text
+                  style={[
+                    styles.filterTabText,
+                    {
+                      color: timelineFilter === 'events' ? colors.onGold : t.textSecondary,
+                      fontWeight: timelineFilter === 'events' ? '700' : '600',
+                    },
+                  ]}
+                >
+                  Events
+                </Text>
+              </Pressable>
+            </View>
+          }
+        />
 
         {/* 6.1 Vertical Connected Railway Timeline with Swipe-to-Action Gestures */}
         {filteredTimeline.length === 0 ? (
@@ -945,10 +829,10 @@ export const DashboardScreen: React.FC = () => {
         animationType="fade"
         onRequestClose={() => setIsWhatsAppModalOpen(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalCard, glassStyles.getCardStyle(isDark)]}>
+        <View style={[styles.modalOverlay, { backgroundColor: t.backdrop }]}>
+          <View style={[styles.modalCard, glassStyles.getModalStyle(isDark)]}>
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: t.text }]}>Share PDF Invoice</Text>
+              <Text style={[typography.screenTitle, { color: t.text }]}>Share PDF Invoice</Text>
               <Pressable
                 onPress={() => setIsWhatsAppModalOpen(false)}
                 style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.90 : 1 }] }]}
@@ -958,12 +842,12 @@ export const DashboardScreen: React.FC = () => {
               </Pressable>
             </View>
 
-            <Text style={[styles.modalSubtitle, { color: t.textMuted }]}>
+            <Text style={[typography.body, styles.modalSubtitle, { color: t.textMuted }]}>
               Customer: <Text style={{ fontWeight: '700', color: t.text }}>{selectedDue?.customerName}</Text> ({selectedDue?.phone})
             </Text>
 
-            <View style={[styles.waPreviewBox, { backgroundColor: isDark ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.04)' }]}>
-              <Text style={[styles.waPreviewText, { color: t.text }]}>
+            <View style={[styles.waPreviewBox, { backgroundColor: t.subcard, borderWidth: 1, borderColor: t.subcardBorder }]}>
+              <Text style={[typography.subtitle, { color: t.text }]}>
                 {`A formatted PDF bill for ${selectedDue?.eventType} (${selectedDue?.eventDate}) showing Total Contract ${selectedDue?.totalContract}, Paid ${selectedDue?.advancePaid}, and Pending Due ${selectedDue?.dueAmount} will be generated and opened in your Android share sheet.`}
               </Text>
             </View>
@@ -971,13 +855,19 @@ export const DashboardScreen: React.FC = () => {
             <Pressable
               onPress={handleSendWhatsApp}
               style={({ pressed }) => [
-                { marginTop: 20 },
+                { marginTop: spacing.xl },
+                getGoldGlowShadow(),
                 { transform: [{ scale: pressed ? 0.965 : 1 }] },
               ]}
             >
-              <LinearGradient colors={colors.goldGradient} style={styles.modalPrimaryBtn}>
-                <FileText size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
-                <Text style={styles.modalPrimaryBtnText}>Generate & Share PDF Bill</Text>
+              <LinearGradient
+                colors={isDark ? colors.goldGradientDark : colors.goldGradient}
+                style={styles.modalPrimaryBtn}
+              >
+                <FileText size={16} color={colors.onGold} style={{ marginRight: 6 }} />
+                <Text style={[typography.buttonPrimary, { color: colors.onGold }]}>
+                  Generate & Share PDF Bill
+                </Text>
               </LinearGradient>
             </Pressable>
           </View>
@@ -991,10 +881,10 @@ export const DashboardScreen: React.FC = () => {
         animationType="fade"
         onRequestClose={() => setIsSearchModalOpen(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalCard, glassStyles.getCardStyle(isDark)]}>
+        <View style={[styles.modalOverlay, { backgroundColor: t.backdrop }]}>
+          <View style={[styles.modalCard, glassStyles.getModalStyle(isDark)]}>
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: t.text }]}>Spotlight Search</Text>
+              <Text style={[typography.screenTitle, { color: t.text }]}>Spotlight Search</Text>
               <Pressable
                 onPress={() => setIsSearchModalOpen(false)}
                 style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.90 : 1 }] }]}
@@ -1005,7 +895,7 @@ export const DashboardScreen: React.FC = () => {
             </View>
 
             <View style={[styles.searchInputRow, glassStyles.getInputStyle(isDark)]}>
-              <Search size={18} color={isDark ? colors.gold[400] : colors.gold[600]} />
+              <Search size={18} color={t.goldText} />
               <TextInput
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -1016,7 +906,9 @@ export const DashboardScreen: React.FC = () => {
               />
             </View>
 
-            <Text style={[styles.searchQuickHeader, { color: t.textMuted }]}>Recent Bookings</Text>
+            <Text style={[typography.overline, styles.searchQuickHeader, { color: t.textMuted }]}>
+              Recent Bookings
+            </Text>
             {dues.slice(0, 3).map(due => (
               <Pressable
                 key={due.id}
@@ -1026,25 +918,20 @@ export const DashboardScreen: React.FC = () => {
                 }}
                 style={({ pressed }) => [
                   styles.searchResultRow,
-                  { transform: [{ scale: pressed ? 0.98 : 1 }] },
+                  { borderBottomColor: t.divider, transform: [{ scale: pressed ? 0.98 : 1 }] },
                 ]}
               >
                 <View>
-                  <Text style={[styles.searchResultTitle, { color: t.text }]}>{due.customerName}</Text>
-                  <Text style={[styles.searchResultSub, { color: t.textMuted }]}>{due.eventType} • {due.eventDate}</Text>
+                  <Text style={[typography.cardTitle, { fontSize: 13, color: t.text }]}>{due.customerName}</Text>
+                  <Text style={[typography.caption, { color: t.textMuted, marginTop: 2 }]}>{due.eventType} • {due.eventDate}</Text>
                 </View>
                 <Text
                   style={[
-                    styles.searchResultAmount,
+                    typography.cardTitle,
                     {
-                      color:
-                        due.status === 'Overdue'
-                          ? isDark
-                            ? colors.status.danger.dark
-                            : colors.status.danger.light
-                          : isDark
-                          ? colors.gold[400]
-                          : colors.gold[600],
+                      fontSize: 13,
+                      fontVariant: ['tabular-nums'],
+                      color: due.status === 'Overdue' ? t.roseText : t.goldText,
                     },
                   ]}
                 >
@@ -1154,48 +1041,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    rowGap: 14,
-    marginBottom: 24,
+    rowGap: spacing.base,
+    marginBottom: spacing.xxl,
   },
-  kpiCard: {
+  kpiCardCell: {
     width: '48.2%',
-    borderRadius: 24,
-    paddingHorizontal: 18,
-    paddingVertical: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  kpiTextCol: {
-    flex: 1,
-    minWidth: 0,
-    paddingRight: 8,
-  },
-  kpiLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  kpiValue: {
-    fontSize: 22,
-    fontWeight: '700',
-    letterSpacing: -0.4,
-    marginTop: 2,
-    fontVariant: ['tabular-nums'],
-  },
-  kpiSub: {
-    fontSize: 11,
-    fontWeight: '600',
-    marginTop: 4,
-    fontVariant: ['tabular-nums'],
-  },
-  kpiIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexShrink: 0,
   },
   sectionHeader: {
     flexDirection: 'row',

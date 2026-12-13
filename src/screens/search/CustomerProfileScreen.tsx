@@ -29,8 +29,11 @@ import {
 } from 'lucide-react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { colors } from '../../theme/colors';
-import { glassStyles } from '../../theme/glass';
+import { colors, getThemeColors } from '../../theme/colors';
+import { spacing, layout } from '../../theme/spacing';
+import { radius } from '../../theme/radius';
+import { typography } from '../../theme/typography';
+import { ScreenBackground, AppHeader, AppCard, KPICard, SectionHeader, IconContainer } from '../../components/common';
 import { fetchCustomerProfile, updateCustomerNotes } from '../../services/searchService';
 import { CustomerProfileData } from '../../types/search';
 import { BookingSearchResultCard } from '../../components/search/BookingSearchResultCard';
@@ -47,7 +50,7 @@ export const CustomerProfileScreen: React.FC = () => {
 
   const { hall, theme } = useAuth();
   const isDark = theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
   const currencySymbol = hall?.currency_symbol || '₹';
 
   const [loading, setLoading] = useState(true);
@@ -183,49 +186,40 @@ export const CustomerProfileScreen: React.FC = () => {
 
   if (loading) {
     return (
-      <SafeAreaView
-        style={[
-          styles.safeArea,
-          { backgroundColor: isDark ? colors.dark.background : colors.light.background },
-        ]}
-      >
-        <StatusBar
-          barStyle={isDark ? 'light-content' : 'dark-content'}
-          backgroundColor={isDark ? colors.dark.background : colors.light.background}
-        />
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={colors.gold[500]} />
-          <Text style={[styles.loadingText, { color: t.textMuted }]}>
-            Loading customer profile...
-          </Text>
-        </View>
-      </SafeAreaView>
+      <ScreenBackground isDark={isDark}>
+        <SafeAreaView style={styles.safeArea}>
+          <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+          <View style={styles.centerContainer}>
+            <ActivityIndicator size="large" color={colors.gold[500]} />
+            <Text style={[typography.body, { color: t.textMuted }]}>
+              Loading customer profile...
+            </Text>
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     );
   }
 
   if (!profileData) {
     return (
-      <SafeAreaView
-        style={[
-          styles.safeArea,
-          { backgroundColor: isDark ? colors.dark.background : colors.light.background },
-        ]}
-      >
-        <View style={styles.centerContainer}>
-          <Text style={[styles.errorTitle, { color: t.text }]}>
-            Customer Not Found
-          </Text>
-          <Pressable
-            style={({ pressed }) => [
-              styles.backActionBtn,
-              { backgroundColor: colors.gold[500], transform: [{ scale: pressed ? 0.95 : 1 }] },
-            ]}
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={styles.backActionText}>Return to Directory</Text>
-          </Pressable>
-        </View>
-      </SafeAreaView>
+      <ScreenBackground isDark={isDark}>
+        <SafeAreaView style={styles.safeArea}>
+          <View style={styles.centerContainer}>
+            <Text style={[typography.screenTitle, { color: t.text }]}>
+              Customer Not Found
+            </Text>
+            <Pressable
+              style={({ pressed }) => [
+                styles.backActionBtn,
+                { backgroundColor: colors.gold[500], transform: [{ scale: pressed ? 0.965 : 1 }] },
+              ]}
+              onPress={() => navigation.goBack()}
+            >
+              <Text style={[typography.buttonCompact, { color: colors.onGold }]}>Return to Directory</Text>
+            </Pressable>
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     );
   }
 
@@ -238,46 +232,16 @@ export const CustomerProfileScreen: React.FC = () => {
     .join('') || 'C';
 
   return (
-    <SafeAreaView
-      style={[
-        styles.safeArea,
-        { backgroundColor: isDark ? colors.dark.background : colors.light.background },
-      ]}
-    >
-      <StatusBar
-        barStyle={isDark ? 'light-content' : 'dark-content'}
-        backgroundColor={isDark ? colors.dark.background : colors.light.background}
-      />
+    <ScreenBackground isDark={isDark}>
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-      {/* Header Bar */}
-      <View
-        style={[
-          styles.headerBar,
-          {
-            borderBottomColor: t.cardBorder,
-            backgroundColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.8)',
-          },
-        ]}
-      >
-        <Pressable
-          onPress={() => navigation.goBack()}
-          style={({ pressed }) => [
-            styles.backBtn,
-            {
-              backgroundColor: isDark ? colors.dark.card : colors.light.card,
-              transform: [{ scale: pressed ? 0.92 : 1 }],
-            },
-          ]}
-          accessibilityRole="button"
-          accessibilityLabel="Back to search"
-        >
-          <ArrowLeft size={20} color={t.text} />
-        </Pressable>
-        <Text style={[styles.headerTitle, { color: t.text }]}>
-          Customer Profile
-        </Text>
-        <View style={{ width: 40 }} />
-      </View>
+        {/* Header Bar */}
+        <AppHeader
+          title="Customer Profile"
+          onBack={() => navigation.goBack()}
+          isDark={isDark}
+        />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -291,43 +255,19 @@ export const CustomerProfileScreen: React.FC = () => {
         }
       >
         {/* Profile Card */}
-        <View
-          style={[
-            styles.profileCard,
-            glassStyles.getCardStyle(isDark),
-            {
-              backgroundColor: t.card,
-              borderColor: t.cardBorder,
-            },
-          ]}
-        >
+        <AppCard variant="glass" padding="lg" isDark={isDark} style={styles.profileCard}>
           <View style={styles.profileHeaderRow}>
-            <View
-              style={[
-                styles.avatarCircle,
-                {
-                  backgroundColor: isDark
-                    ? 'rgba(214, 174, 107, 0.2)'
-                    : 'rgba(198, 151, 73, 0.15)',
-                  borderColor: isDark ? colors.gold[500] : colors.gold[600],
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.avatarInitials,
-                  { color: isDark ? colors.gold[400] : colors.gold[700] },
-                ]}
-              >
+            <IconContainer variant="goldGradient" size="lg" isDark={isDark}>
+              <Text style={[typography.screenTitle, { color: colors.onGold }]}>
                 {initials}
               </Text>
-            </View>
+            </IconContainer>
 
             <View style={styles.customerMeta}>
-              <Text style={[styles.customerName, { color: t.text }]}>
+              <Text style={[typography.screenTitle, { color: t.text, fontSize: 19 }]}>
                 {customer.name}
               </Text>
-              <Text style={[styles.customerMobile, { color: t.textMuted }]}>
+              <Text style={[typography.subtitle, { color: t.textMuted, fontVariant: ['tabular-nums'] }]}>
                 {customer.mobile}
               </Text>
             </View>
@@ -338,8 +278,8 @@ export const CustomerProfileScreen: React.FC = () => {
             style={[
               styles.notesBox,
               {
-                backgroundColor: isDark ? colors.dark.card : colors.light.card,
-                borderColor: t.cardBorder,
+                backgroundColor: t.subcard,
+                borderColor: t.subcardBorder,
               },
             ]}
           >
@@ -378,8 +318,8 @@ export const CustomerProfileScreen: React.FC = () => {
                     styles.notesInput,
                     {
                       color: t.text,
-                      borderColor: colors.gold[500],
-                      backgroundColor: isDark ? '#000' : '#fff',
+                      borderColor: t.focusBorder,
+                      backgroundColor: t.controlSurface,
                     },
                   ]}
                   autoFocus
@@ -414,16 +354,16 @@ export const CustomerProfileScreen: React.FC = () => {
                     disabled={savingNotes}
                   >
                     {notesSaveState === 'saving' ? (
-                      <ActivityIndicator size="small" color="#000" />
+                      <ActivityIndicator size="small" color={colors.onGold} />
                     ) : notesSaveState === 'saved' ? (
                       <>
-                        <Check size={14} color="#FFFFFF" />
-                        <Text style={[styles.saveNoteText, { color: '#FFFFFF' }]}>Saved ✓</Text>
+                        <Check size={14} color={colors.onGold} />
+                        <Text style={[styles.saveNoteText, { color: colors.onGold }]}>Saved ✓</Text>
                       </>
                     ) : (
                       <>
-                        <Check size={14} color="#000" />
-                        <Text style={styles.saveNoteText}>Save Notes</Text>
+                        <Check size={14} color={colors.onGold} />
+                        <Text style={[styles.saveNoteText, { color: colors.onGold }]}>Save Notes</Text>
                       </>
                     )}
                   </Pressable>
@@ -513,186 +453,80 @@ export const CustomerProfileScreen: React.FC = () => {
               </Text>
             </Pressable>
           </View>
-        </View>
+        </AppCard>
 
         {/* Section: Lifetime Financial Metrics */}
-        <Text style={[styles.sectionHeading, { color: isDark ? colors.gold[400] : colors.gold[700] }]}>
-          LIFETIME RELATIONSHIP SUMMARY
-        </Text>
+        <SectionHeader
+          title="LIFETIME RELATIONSHIP SUMMARY"
+          uppercase
+          isDark={isDark}
+        />
 
         <View style={styles.metricsGrid}>
-          {/* Card 1: Total Bookings */}
-          <Pressable
-            style={({ pressed }) => [
-              styles.metricCard,
-              glassStyles.getCardStyle(isDark),
-              {
-                backgroundColor: t.card,
-                borderColor: t.cardBorder,
-                transform: [{ scale: pressed ? 0.965 : 1 }],
-              },
-            ]}
-          >
-            <View style={styles.metricIconWrap}>
-              <CalendarDays size={18} color={isDark ? colors.gold[400] : colors.gold[600]} />
-            </View>
-            <Text style={[styles.metricLabel, { color: t.textMuted }]}>
-              Total Bookings
-            </Text>
-            <RollingNumberTicker
-              targetValue={metrics.totalBookings}
-              style={[styles.metricValue, { color: t.text }]}
-            />
-          </Pressable>
+          <KPICard
+            label="Total Bookings"
+            numericValue={metrics.totalBookings}
+            icon={CalendarDays}
+            variant="gold"
+            size="sm"
+            isDark={isDark}
+            style={styles.kpiCell}
+          />
 
-          {/* Card 2: Total Contract Value */}
-          <Pressable
-            style={({ pressed }) => [
-              styles.metricCard,
-              glassStyles.getCardStyle(isDark),
-              {
-                backgroundColor: t.card,
-                borderColor: t.cardBorder,
-                transform: [{ scale: pressed ? 0.965 : 1 }],
-              },
-            ]}
-          >
-            <View style={styles.metricIconWrap}>
-              <Coins size={18} color={isDark ? colors.gold[400] : colors.gold[600]} />
-            </View>
-            <Text style={[styles.metricLabel, { color: t.textMuted }]}>
-              Lifetime Value
-            </Text>
-            <RollingNumberTicker
-              targetValue={metrics.lifetimeContractValue}
-              isCurrency
-              prefix={currencySymbol}
-              style={[styles.metricValue, { color: t.text }]}
-            />
-          </Pressable>
+          <KPICard
+            label="Lifetime Value"
+            numericValue={metrics.lifetimeContractValue}
+            isCurrency
+            prefix={currencySymbol}
+            icon={Coins}
+            variant="gold"
+            size="sm"
+            isDark={isDark}
+            style={styles.kpiCell}
+          />
 
-          {/* Card 3: Total Paid */}
-          <Pressable
-            style={({ pressed }) => [
-              styles.metricCard,
-              glassStyles.getCardStyle(isDark),
-              {
-                backgroundColor: t.card,
-                borderColor: t.cardBorder,
-                transform: [{ scale: pressed ? 0.965 : 1 }],
-              },
-            ]}
-          >
-            <View style={styles.metricIconWrap}>
-              <TrendingUp size={18} color={isDark ? colors.status.success.dark : colors.status.success.light} />
-            </View>
-            <Text style={[styles.metricLabel, { color: t.textMuted }]}>
-              Total Paid
-            </Text>
-            <RollingNumberTicker
-              targetValue={metrics.totalPaid}
-              isCurrency
-              prefix={currencySymbol}
-              style={[
-                styles.metricValue,
-                { color: isDark ? colors.status.success.dark : colors.status.success.light },
-              ]}
-            />
-          </Pressable>
+          <KPICard
+            label="Total Paid"
+            numericValue={metrics.totalPaid}
+            isCurrency
+            prefix={currencySymbol}
+            icon={TrendingUp}
+            variant="emerald"
+            size="sm"
+            isDark={isDark}
+            style={styles.kpiCell}
+          />
 
-          {/* Card 4: Remaining Dues */}
-          <Pressable
-            style={({ pressed }) => [
-              styles.metricCard,
-              glassStyles.getCardStyle(isDark),
-              {
-                backgroundColor: t.card,
-                borderColor:
-                  metrics.remainingDues > 0
-                    ? isDark
-                      ? 'rgba(239, 68, 68, 0.4)'
-                      : 'rgba(220, 38, 38, 0.4)'
-                    : t.cardBorder,
-                transform: [{ scale: pressed ? 0.965 : 1 }],
-              },
-            ]}
-          >
-            <Animated.View
-              style={[
-                styles.metricIconWrap,
-                metrics.remainingDues > 0 ? { opacity: warningPulse } : null,
-              ]}
-            >
-              <AlertTriangle
-                size={18}
-                color={
-                  metrics.remainingDues > 0
-                    ? isDark
-                      ? colors.status.warning.dark
-                      : colors.status.warning.light
-                    : t.textMuted
-                }
-              />
-            </Animated.View>
-            <Text style={[styles.metricLabel, { color: t.textMuted }]}>
-              Pending Dues
-            </Text>
-            <RollingNumberTicker
-              targetValue={metrics.remainingDues}
-              isCurrency
-              prefix={currencySymbol}
-              style={[
-                styles.metricValue,
-                {
-                  color:
-                    metrics.remainingDues > 0
-                      ? isDark
-                        ? colors.status.warning.dark
-                        : colors.status.warning.light
-                      : t.textMuted,
-                },
-              ]}
-            />
-          </Pressable>
+          <KPICard
+            label="Pending Dues"
+            numericValue={metrics.remainingDues}
+            isCurrency
+            prefix={currencySymbol}
+            icon={AlertTriangle}
+            variant={metrics.remainingDues > 0 ? 'amber' : 'neutral'}
+            size="sm"
+            pulseIcon={metrics.remainingDues > 0}
+            accentBorder={metrics.remainingDues > 0}
+            isDark={isDark}
+            style={styles.kpiCell}
+          />
         </View>
 
         {/* Section: Chronological Bookings */}
-        <View style={styles.bookingsSectionHeader}>
-          <Text style={[styles.sectionHeading, { color: isDark ? colors.gold[400] : colors.gold[700], marginBottom: 0 }]}>
-            BOOKING HISTORY
-          </Text>
-          <View
-            style={[
-              styles.historyBadge,
-              {
-                backgroundColor: isDark
-                  ? 'rgba(214, 174, 107, 0.15)'
-                  : 'rgba(198, 151, 73, 0.12)',
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.historyBadgeText,
-                { color: isDark ? colors.gold[300] : colors.gold[700] },
-              ]}
-            >
-              {bookings.length} {bookings.length === 1 ? 'event' : 'events'}
-            </Text>
-          </View>
-        </View>
+        <SectionHeader
+          title="BOOKING HISTORY"
+          badgeLabel={`${bookings.length} ${bookings.length === 1 ? 'event' : 'events'}`}
+          badgeVariant="gold"
+          uppercase
+          isDark={isDark}
+        />
 
         {bookings.length === 0 ? (
-          <View
-            style={[
-              styles.noBookingsCard,
-              { backgroundColor: t.card, borderColor: t.cardBorder },
-            ]}
-          >
-            <Text style={[styles.noBookingsText, { color: t.textSubtle }]}>
+          <AppCard variant="glass" padding="lg" isDark={isDark} style={styles.noBookingsCard}>
+            <Text style={[typography.body, { color: t.textSubtle, fontStyle: 'italic' }]}>
               No past bookings recorded for this customer yet.
             </Text>
-          </View>
+          </AppCard>
         ) : (
           <View style={styles.bookingsList}>
             {bookings.map((booking) => (
@@ -707,6 +541,7 @@ export const CustomerProfileScreen: React.FC = () => {
         )}
       </ScrollView>
     </SafeAreaView>
+  </ScreenBackground>
   );
 };
 
@@ -898,14 +733,12 @@ const styles = StyleSheet.create({
   metricsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 24,
+    justifyContent: 'space-between',
+    rowGap: spacing.md,
+    marginBottom: spacing.xxl,
   },
-  metricCard: {
-    width: '48.5%',
-    padding: 14,
-    borderRadius: 14,
-    gap: 4,
+  kpiCell: {
+    width: '48.2%',
   },
   metricIconWrap: {
     marginBottom: 4,

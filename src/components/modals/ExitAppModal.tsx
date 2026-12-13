@@ -10,8 +10,13 @@ import {
   Platform,
 } from 'react-native';
 import { Power, CheckCircle2, X, Building2 } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { colors, getThemeColors } from '../../theme/colors';
+import { glassStyles } from '../../theme/glass';
 import { motionTokens } from '../../theme/motion';
+import { spacing, layout } from '../../theme/spacing';
+import { radius } from '../../theme/radius';
+import { typography } from '../../theme/typography';
+import { getSubcardShadow } from '../../theme/shadows';
 import { useAuth } from '../../context/AuthContext';
 import { useBackOverlay } from '../../hooks/useBackOverlay';
 
@@ -32,7 +37,7 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
 }) => {
   const { hall, user, theme } = useAuth();
   const isDark = propIsDark !== undefined ? propIsDark : theme === 'dark';
-  const t = isDark ? colors.dark : colors.light;
+  const t = getThemeColors(isDark);
 
   const resolvedHallName =
     propHallName ||
@@ -40,10 +45,8 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
     (user && 'hallName' in user ? (user as any).hallName : undefined) ||
     'Aura Convention';
 
-  // LIFO overlay stack registration (Rule 1)
   useBackOverlay(visible, onClose);
 
-  // Motion physics
   const backdropAnim = useRef(new Animated.Value(0)).current;
   const sheetAnim = useRef(new Animated.Value(0)).current;
 
@@ -83,7 +86,6 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
     if (Platform.OS === 'android') {
       BackHandler.exitApp();
     } else {
-      // On iOS / Web, closing app programmatically is either not supported or requires dismiss
       handleDismiss();
     }
   };
@@ -97,26 +99,20 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
       statusBarTranslucent
     >
       <View style={styles.overlay}>
-        {/* Animated Dim Backdrop */}
         <Animated.View
           style={[
             styles.backdrop,
-            {
-              opacity: backdropAnim,
-              backgroundColor: isDark ? 'rgba(0, 0, 0, 0.78)' : 'rgba(28, 25, 23, 0.65)',
-            },
+            { opacity: backdropAnim, backgroundColor: t.backdrop },
           ]}
         >
           <Pressable style={StyleSheet.absoluteFill} onPress={handleDismiss} />
         </Animated.View>
 
-        {/* Modal Card Content */}
         <Animated.View
           style={[
             styles.sheetCard,
+            glassStyles.getModalStyle(isDark),
             {
-              backgroundColor: isDark ? '#1C1917' : '#FFFFFF',
-              borderColor: isDark ? 'rgba(214, 174, 107, 0.25)' : '#ECE8E1',
               transform: [
                 {
                   scale: sheetAnim.interpolate({
@@ -134,16 +130,13 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
             },
           ]}
         >
-          {/* Close button */}
           <Pressable
             onPress={handleDismiss}
             hitSlop={8}
             style={({ pressed }) => [
               styles.closeBtn,
-              {
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F3F4F6',
-                transform: [{ scale: pressed ? 0.90 : 1 }],
-              },
+              glassStyles.getControlStyle(isDark),
+              pressed ? { transform: [{ scale: 0.92 }] } : null,
             ]}
             accessibilityRole="button"
             accessibilityLabel="Close"
@@ -151,51 +144,40 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
             <X size={16} color={t.textMuted} />
           </Pressable>
 
-          {/* Power / Exit Icon Box */}
           <View
             style={[
               styles.iconEmblemBox,
               {
-                backgroundColor: isDark
-                  ? 'rgba(214, 174, 107, 0.16)'
-                  : '#FAF5EB',
-                borderColor: isDark
-                  ? 'rgba(214, 174, 107, 0.35)'
-                  : 'rgba(198, 151, 73, 0.30)',
+                backgroundColor: t.goldPillBg,
+                borderColor: t.controlBorder,
               },
             ]}
           >
-            <Power
-              size={26}
-              color={isDark ? colors.gold[400] : colors.gold[600]}
-              strokeWidth={2.4}
-            />
+            <Power size={26} color={t.goldText} strokeWidth={2.4} />
           </View>
 
-          {/* Title & Subtitle */}
           <View style={styles.titleBlock}>
-            <Text style={[styles.mainTitle, { color: t.text }]}>
+            <Text style={[typography.screenTitle, styles.mainTitle, { color: t.text }]}>
               Exit Application?
             </Text>
-            <Text style={[styles.subtitle, { color: t.textMuted }]}>
+            <Text style={[typography.body, styles.subtitle, { color: t.textMuted }]}>
               Are you sure you want to close Aura? Your active workspace and entries will be safely preserved.
             </Text>
           </View>
 
-          {/* Hall & Preserved Status Badge */}
           <View
             style={[
               styles.hallStatusCard,
               {
-                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#FBF9F5',
-                borderColor: isDark ? 'rgba(214, 174, 107, 0.18)' : '#F0EAE1',
+                backgroundColor: t.subcard,
+                borderColor: t.subcardBorder,
               },
             ]}
           >
             <View style={styles.hallRow}>
-              <Building2 size={16} color={colors.gold[500]} />
+              <Building2 size={16} color={t.goldText} />
               <Text
-                style={[styles.hallNameText, { color: t.text }]}
+                style={[typography.cardTitle, { color: t.text, flex: 1 }]}
                 numberOfLines={1}
               >
                 {resolvedHallName}
@@ -203,23 +185,22 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
             </View>
 
             <View style={styles.statusRow}>
-              <CheckCircle2 size={14} color="#059669" />
-              <Text style={styles.statusText}>
+              <CheckCircle2 size={14} color={t.emeraldText} />
+              <Text style={[typography.caption, { color: t.emeraldText }]}>
                 All changes saved • Ready to resume
               </Text>
             </View>
           </View>
 
-          {/* Action Buttons */}
           <View style={styles.actionsContainer}>
-            {/* Primary Action: Exit App */}
             <Pressable
               onPress={handleConfirmExit}
               style={({ pressed }) => [
                 styles.primaryExitBtn,
+                getSubcardShadow(isDark),
                 {
-                  backgroundColor: isDark ? colors.gold[500] : '#1C1917',
-                  transform: [{ scale: pressed ? 0.97 : 1 }],
+                  backgroundColor: isDark ? colors.gold[500] : colors.light.text,
+                  transform: [{ scale: pressed ? 0.965 : 1 }],
                 },
               ]}
               accessibilityRole="button"
@@ -228,13 +209,13 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
               <View style={styles.btnRow}>
                 <Power
                   size={16}
-                  color={isDark ? '#1C1917' : '#FFFFFF'}
+                  color={isDark ? colors.dark.background : colors.white}
                   strokeWidth={2.2}
                 />
                 <Text
                   style={[
-                    styles.primaryExitBtnText,
-                    { color: isDark ? '#1C1917' : '#FFFFFF' },
+                    typography.buttonPrimary,
+                    { color: isDark ? colors.dark.background : colors.white },
                   ]}
                 >
                   Exit App
@@ -242,19 +223,16 @@ export const ExitAppModal: React.FC<ExitAppModalProps> = ({
               </View>
             </Pressable>
 
-            {/* Ghost Cancel: Stay in App */}
             <Pressable
               onPress={handleDismiss}
               style={({ pressed }) => [
                 styles.cancelBtn,
-                {
-                  transform: [{ scale: pressed ? 0.97 : 1 }],
-                },
+                pressed ? { transform: [{ scale: 0.97 }] } : null,
               ]}
               accessibilityRole="button"
               accessibilityLabel="Cancel and keep using app"
             >
-              <Text style={[styles.cancelBtnText, { color: t.textMuted }]}>
+              <Text style={[typography.body, { color: t.textMuted, fontWeight: '600' }]}>
                 Keep Using App
               </Text>
             </Pressable>
@@ -270,7 +248,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.xl,
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
@@ -278,24 +256,18 @@ const styles = StyleSheet.create({
   sheetCard: {
     width: '100%',
     maxWidth: 400,
-    borderRadius: 28,
-    borderWidth: 1.5,
-    padding: 24,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.22,
-    shadowRadius: 32,
-    elevation: 8,
+    borderRadius: radius.xxl,
+    padding: spacing.xxl,
     position: 'relative',
     alignItems: 'center',
   },
   closeBtn: {
     position: 'absolute',
-    top: 16,
-    right: 16,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    top: spacing.lg,
+    right: spacing.lg,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
@@ -307,90 +279,60 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 4,
-    marginBottom: 16,
+    marginTop: spacing.xxs,
+    marginBottom: spacing.lg,
   },
   titleBlock: {
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 18,
-    paddingHorizontal: 8,
+    gap: spacing.xs,
+    marginBottom: spacing.lg + 2,
+    paddingHorizontal: spacing.sm,
   },
   mainTitle: {
     fontSize: 20,
-    fontWeight: '800',
-    letterSpacing: -0.3,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 13,
-    lineHeight: 18,
     textAlign: 'center',
-    opacity: 0.8,
   },
   hallStatusCard: {
     width: '100%',
-    padding: 14,
-    borderRadius: 16,
+    padding: spacing.base,
+    borderRadius: radius.md,
     borderWidth: 1,
-    gap: 6,
-    marginBottom: 20,
+    gap: spacing.xs,
+    marginBottom: spacing.xl,
   },
   hallRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  hallNameText: {
-    fontSize: 14,
-    fontWeight: '700',
-    flex: 1,
+    gap: spacing.sm,
   },
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-  },
-  statusText: {
-    fontSize: 11,
-    fontWeight: '500',
-    color: '#059669',
+    gap: spacing.xs,
   },
   actionsContainer: {
     width: '100%',
-    gap: 10,
+    gap: spacing.sm + 2,
   },
   primaryExitBtn: {
     width: '100%',
-    height: 48,
-    borderRadius: 16,
+    height: layout.touchTargetMin + 4,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    elevation: 3,
   },
   btnRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  primaryExitBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: 0.2,
+    gap: spacing.sm,
   },
   cancelBtn: {
     width: '100%',
-    height: 40,
+    height: layout.touchTargetMin,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cancelBtnText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
 });
-
